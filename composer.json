@@ -3,10 +3,23 @@
     "description": "Airtel Service Library for Machinjiri Framework.",
     "type": "library",
     "license": "MIT",
+    "authors": [
+        {
+        "name": "Precious Lyson",
+        "email": "precious.lyson@gmail.com",
+        "role": "Developer"
+        },
+        {
+        "name": "Mlangeni Group",
+        "email": "mlangenigroupqm@gmail.com",
+        "role": "Company"
+        }
+    ],
     "require": {
         "php": "^8.4"
     },
     "require-dev": {
+        "machinjiri/advocate": "^1.0",
         "phpunit/phpunit": "^10.0"
     },
     "autoload": {
@@ -21,5 +34,6 @@
         "sort-packages": true
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "keywords": ["mlangeni", "machinjiri", "preciouslyson", "airtel", "php", "service", "api", "development"]
 }   
