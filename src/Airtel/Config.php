@@ -1,0 +1,70 @@
+<?php
+
+namespace Mlangeni\Machinjiri\Services\Airtel;
+
+use Mlangeni\Machinjiri\Core\Container;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+
+final class Config 
+{
+    private const DEVELOPMENT_URL = "https://openapiuat.airtel.mw";
+    private const PRODUCTION_URL = "https://openapi.airtel.mw";
+
+    private array $config;
+
+    private string $clientId, $clientSecret, $grantType;
+
+    public function __construct(private readonly Container $container)
+    {
+        $this->config = $container->config('airtel-service') ?? [];
+        $this->validate($this->config)->fromConfig();
+    }
+
+    private function validate(array $config): self
+    {
+        if (empty($config)) throw new AirtelServiceException("Config for Airtel Service not found");
+        if (!isset($config['client']) || empty($config['client'])) {
+            throw new AirtelServiceException('Invalid Airtel Client credentials');
+        }
+
+        $requiredForAuth = ['client_id', 'client_secret', 'grant_type'];
+        foreach ($requiredForAuth as $requirement) {
+            if (!isset($config['client']) || empty($config['client'])) {
+                throw new AirtelServiceException('Invalid Airtel Client credential' . $requirement);
+            }
+        }
+        
+        return $this;
+    }
+
+    private function getAppEnvironment(): ?string
+    {
+        $this->container->getEnvironment();
+    }
+
+    private function setClientCredentials(array $credentials): void
+    {
+        $this->clientId = $credentials['client_id'];
+        $this->clientSecret = $credentials['client_secret'];
+        $this->grantType = $credentials['grant_type'] ?? 'client_credentials';
+    }
+
+    private function fromConfig(): void 
+    {
+        $config = $this->config;
+        $this->setClientCredentials($config['client']);
+    }
+
+    public function getClientId(): string { return $this->clientId; }
+
+    public function getClientSecret(): string { return $this->clientSecret; }
+
+    public function getGrantType(): string { return $this->grantType; }
+
+    public function getApiUrl(): string 
+    { 
+        // return (($this->getAppEnvironment() === 'development' || $this->getAppEnvironment() === null)  ? self::DEVELOPMENT_URL : self::PRODUCTION_URL); 
+        return self::DEVELOPMENT_URL;
+    }
+
+}
