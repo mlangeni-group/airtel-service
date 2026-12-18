@@ -2,27 +2,33 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\Authentication;
 
+use Mlangeni\Machinjiri\Core\Artisans\Caching\CacheManager;
+use Mlangeni\Machinjiri\Core\Authentication\Session;
+use Mlangeni\Machinjiri\Core\Components\UUID\ULID\UlidComponent;
 use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Authorize 
 {
     private const AUTHORIZATION_URL = '/auth/oauth2/token';
+    public const SESSION_NAME = "AirtelServiceAuthentication";
 
     private bool $authorized = false;
     private string $accessToken = '';
     private string $tokenType = '';
     private int $expires = 0;
 
-    public function __construct(private Config $config, bool $toSession = false) 
+    private CacheManager $cacheManager;
+
+    public function __construct(private Config $config, ?CacheManager $cacheManager = null, bool $toSession = false) 
     {
+        $this->cacheManager = $cacheManager ?? resolve(CacheManager::class);
         $this->authorize($toSession);
     }
 
     private function authorize(bool $toSession = false): void
     {
-        $url = $this->config->getApiUrl() . self::AUTHORIZATION_URL;
-        $response = Request::make($url, 'POST', [
+        $response = Request::make(self::AUTHORIZATION_URL, 'POST', [
             'client_id' => $this->config->getClientId(),
             'client_secret' => $this->config->getClientSecret(),
             'grant_type' => $this->config->getGrantType(),
@@ -36,8 +42,16 @@ class Authorize
             $this->expires = $body['expires_in'];
             $this->tokenType = $body['token_type'];
 
+            $data = [
+                'access-token' => $this->accessToken,
+                'token-expires' => $this->expires,
+                'grant-type' => $this->tokenType,
+            ];
+
+            $this->cache($data);
+
             if ($toSession) {
-                $this->setSession();
+                $this->setSession($data);
             }
 
         }
@@ -51,6 +65,22 @@ class Authorize
 
     public function getTokenExpiry(): ?int { return $this->expires; }
 
-    private function setSession(): void 
-    {}
+    private function setSession(array $data): void 
+    {
+        $session = new Session();
+        $session->regenerateId();
+        $session->set(self::SESSION_NAME, $data);
+        return;
+    }
+
+    private function cache(array $data): void 
+    {
+        $key = UlidComponent::generate();
+
+        if ($this->cacheManager->has($key)) {
+            $this->cacheManager->delete($key);
+        }
+        $this->cacheManager->set($key, json_encode($data), $this->expires);
+        return;
+    }
 }
