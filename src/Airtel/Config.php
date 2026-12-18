@@ -73,6 +73,8 @@ final class Config
 
     public function getPrivateKey(): string { return $this->privateKey; }
 
+    public function getPin(): string { return $this->pin; }
+
     public function getApiUrl(): string 
     { 
         // return (($this->getAppEnvironment() === 'development' || $this->getAppEnvironment() === null)  ? self::DEVELOPMENT_URL : self::PRODUCTION_URL); 
