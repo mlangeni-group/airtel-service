@@ -14,6 +14,11 @@ class Encryption
 
     private const ALGORITHM = 'sha256';
 
+    /**
+     * request
+     *
+     * @return array|null
+     */
     public static function request(): array|null
     {
         $response = Request::make(self::ENCRYPTION_URL, 'POST', [], [], true);
@@ -24,6 +29,11 @@ class Encryption
         return $data;
     }
 
+    /**
+     * getKey
+     *
+     * @return string|null
+     */
     public static function getKey(): string|null
     {
         $data = self::request();
@@ -33,11 +43,23 @@ class Encryption
         return null;
     }
 
+    /**
+     * encrypt
+     *
+     * @param array $data
+     * @return string
+     */
     public static function encrypt(array $data): string
     {
         return base64_encode(hash_hmac(self::ALGORITHM, json_encode($data), self::getKey(), true));
     }
 
+    /**
+     * buildSignedHeaders
+     *
+     * @param string $payloadJson
+     * @return array
+     */
     public static function buildSignedHeaders(string $payloadJson): array
     {
         $aesKey = random_bytes(32); // 256 bits
