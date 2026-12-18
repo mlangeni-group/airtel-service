@@ -16,9 +16,12 @@ final class Config
 
     private mixed $pin;
 
-    public function __construct(private readonly Container $container)
+    private Container $container;
+
+    public function __construct(?Container $container = null)
     {
-        $this->config = $container->config('airtel-service') ?? [];
+        $this->container = $container ?? app();
+        $this->config = $this->container->config('airtel-service') ?? [];
         $this->validate($this->config)->fromConfig();
     }
 

@@ -4,6 +4,7 @@ namespace Mlangeni\Machinjiri\Services\Airtel;
 
 use Mlangeni\Machinjiri\Core\Http\HttpRequest;
 use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 
 class Request 
 {
@@ -24,14 +25,19 @@ class Request
 
     public static function make(string $url, string $method, array $data, array $headers, bool $sendJson = false): Response
     {
-        return new self()->request($url, $method, $data, $headers, $sendJson);
+        return new self(new Config())->request($url, $method, $data, $headers, $sendJson);
     }
 
     private function request(string $url, string $method, array $data, array $headers, bool $sendJson = false): Response
     {
         $headers = array_merge($this->defaultHeaders(), $this->authorizationHeaders(), $headers);
         $url = $this->config->getApiUrl() . $url;
-        return new Response($this->request->api($url, $method, ($sendJson) ? json_encode($data) : $data, $headers));
+        try {
+            return new Response($this->request->api($url, $method, ($sendJson) ? json_encode($data) : $data, $headers));
+        } catch (\Throwable $e) {
+            throw new AirtelServiceException('Unable to make request: ' . $e->getMessage(), 0, $e);
+        }
+        
     }
 
     private function authorizationHeaders(): array
