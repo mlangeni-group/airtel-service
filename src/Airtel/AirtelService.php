@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel;
 
+use Mlangeni\Machinjiri\Core\Artisans\Caching\CacheManager;
 use Mlangeni\Machinjiri\Core\Container;
 use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
 use Mlangeni\Machinjiri\Services\Airtel\Config;
@@ -10,15 +11,17 @@ use Mlangeni\Machinjiri\Services\Airtel\Config;
 class AirtelService
 {
     private Config $config;
+    private CacheManager $cache;
 
-    public function __construct(private readonly Container $container)
+    public function __construct(private readonly Container $container, ?CacheManager $cache = null)
     {
         $this->config = new Config($container);
+        $this->cache = $cache ?? $container->resolve(CacheManager::class);
     }
 
     public function authorize(bool $toSession = false): Authorize 
     {
-        return new Authorize($this->config, $toSession);
+        return new Authorize($this->config, $this->cache, $toSession);
     }
 
     
