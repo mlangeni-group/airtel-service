@@ -12,6 +12,7 @@ class Authorize
 {
     private const AUTHORIZATION_URL = '/auth/oauth2/token';
     public const SESSION_NAME = "AirtelServiceAuthentication";
+    public const SESSION_CACHE_KEY = "client-auth-key";
 
     private bool $authorized = false;
     private string $accessToken = '';
@@ -19,10 +20,12 @@ class Authorize
     private int $expires = 0;
 
     private CacheManager $cacheManager;
+    private Session $session;
 
     public function __construct(private Config $config, ?CacheManager $cacheManager = null, bool $toSession = false) 
     {
         $this->cacheManager = $cacheManager ?? resolve(CacheManager::class);
+        $this->session = new Session();
         $this->authorize($toSession);
     }
 
@@ -67,9 +70,8 @@ class Authorize
 
     private function setSession(array $data): void 
     {
-        $session = new Session();
-        $session->regenerateId();
-        $session->set(self::SESSION_NAME, $data);
+        $this->session->regenerateId();
+        $this->session->set(self::SESSION_NAME, $data);
         return;
     }
 
@@ -81,6 +83,7 @@ class Authorize
             $this->cacheManager->delete($key);
         }
         $this->cacheManager->set($key, json_encode($data), $this->expires);
+        $this->session->set(self::SESSION_CACHE_KEY, $key);
         return;
     }
 }

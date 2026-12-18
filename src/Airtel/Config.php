@@ -16,9 +16,12 @@ final class Config
 
     private mixed $pin;
 
-    public function __construct(private readonly Container $container)
+    private Container $container;
+
+    public function __construct(?Container $container = null)
     {
-        $this->config = $container->config('airtel-service') ?? [];
+        $this->container = $container ?? app();
+        $this->config = $this->container->config('airtel-service') ?? [];
         $this->validate($this->config)->fromConfig();
     }
 
@@ -50,7 +53,7 @@ final class Config
         $this->clientSecret = $credentials['client_secret'];
         $this->grantType = $credentials['grant_type'] ?? 'client_credentials';
         $this->country = $credentials['country'];
-        $this->country = $credentials['currency'];
+        $this->currency = $credentials['currency'];
         $this->privateKey = $credentials['private_key'];
         $this->pin = $credentials['pin'];
     }
@@ -77,8 +80,8 @@ final class Config
 
     public function getApiUrl(): string 
     { 
-        // return (($this->getAppEnvironment() === 'development' || $this->getAppEnvironment() === null)  ? self::DEVELOPMENT_URL : self::PRODUCTION_URL); 
-        return self::DEVELOPMENT_URL;
+        $env = $this->container->config('app.env');
+        return (($env === 'local' || $env === null)  ? self::DEVELOPMENT_URL : self::PRODUCTION_URL); 
     }
 
 }

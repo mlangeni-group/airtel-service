@@ -76,7 +76,7 @@ class Disbursement
      */
     public static function enquire(string $transactionId): array 
     {
-        $response = Request::make(self::DISBURSEMENTS_URL . DIRECTORY_SEPARATOR . transactionId, 'GET', [], [], true);
+        $response = Request::make(self::DISBURSEMENTS_URL . DIRECTORY_SEPARATOR . $transactionId, 'GET', [], [], true);
         if ($response->getStatusCode() == 200) {
             return $response->getRaw();
         }
