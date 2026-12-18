@@ -16,7 +16,8 @@
         }
     ],
     "require": {
-        "php": "^8.4"
+        "php": "^8.4",
+        "phpseclib/phpseclib": "^3.0"
     },
     "require-dev": {
         "machinjiri/advocate": "^1.0",

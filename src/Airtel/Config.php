@@ -14,6 +14,8 @@ final class Config
 
     private string $clientId, $clientSecret, $grantType, $country, $currency, $privateKey;
 
+    private mixed $pin;
+
     public function __construct(private readonly Container $container)
     {
         $this->config = $container->config('airtel-service') ?? [];
@@ -50,6 +52,7 @@ final class Config
         $this->country = $credentials['country'];
         $this->country = $credentials['currency'];
         $this->privateKey = $credentials['private_key'];
+        $this->pin = $credentials['pin'];
     }
 
     private function fromConfig(): void 
@@ -69,6 +72,8 @@ final class Config
     public function getCurrency(): string { return $this->currency; }
 
     public function getPrivateKey(): string { return $this->privateKey; }
+
+    public function getPin(): string { return $this->pin; }
 
     public function getApiUrl(): string 
     { 
