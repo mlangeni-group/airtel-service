@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel;
 
+use Mlangeni\Machinjiri\Core\Artisans\Caching\CacheManager;
 use Mlangeni\Machinjiri\Core\Http\HttpRequest;
 use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
 use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
@@ -9,10 +10,12 @@ use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 class Request 
 {
     private HttpRequest $request;
+    private CacheManager $cache;
 
-    public function __construct(private Config $config, ?HttpRequest $httpRequest = null)
+    public function __construct(private Config $config, ?HttpRequest $httpRequest = null, ?CacheManager $cache = null)
     {
         $this->request = $httpRequest ?? HttpRequest::createFromGlobals();
+        $this->cache = $cache ?? resolve(CacheManager::class);
     }
 
     private function defaultHeaders(): array 
@@ -30,6 +33,8 @@ class Request
 
     private function request(string $url, string $method, array $data, array $headers, bool $sendJson = false): Response
     {
+        if (empty($this->authorizationHeaders())) throw new AirtelServiceException('Airtel Client not Authenticated');
+
         $headers = array_merge($this->defaultHeaders(), $this->authorizationHeaders(), $headers);
         $url = $this->config->getApiUrl() . $url;
         try {
@@ -43,13 +48,23 @@ class Request
 
     private function authorizationHeaders(): array
     {
+        $headers = [
+            'X-Country' => $this->config->getCountry(),
+            'X-Currency' => $this->config->getCurrency(),
+        ];
         if (isset($_SESSION[Authorize::SESSION_NAME])) {
             $data = $_SESSION[Authorize::SESSION_NAME];
-            return [
-                'Authorization' => 'Bearer ' . $data['access-token'],
-                'X-Country' => $this->config->getCountry(),
-                'X-Currency' => $this->config->getCurrency(),
-            ];
+            return array_merge(['Authorization' => 'Bearer ' . $data['access-token']], $headers);
+        }
+
+        if (isset($_SESSION[Authorize::SESSION_CACHE_KEY])) {
+            $key = $_SESSION[Authorize::SESSION_CACHE_KEY];
+            if ($this->cache->has($key)) {
+                $data = $this->cache->get($key);
+                if ($data !== null) {
+                    return array_merge(['Authorization' => 'Bearer ' . $data['access-token']], $headers);
+                }
+            }
         }
 
         return [];
