@@ -33,7 +33,8 @@ class Request
         $headers = array_merge($this->defaultHeaders(), $this->authorizationHeaders(), $headers);
         $url = $this->config->getApiUrl() . $url;
         try {
-            return new Response($this->request->api($url, $method, ($sendJson) ? json_encode($data) : $data, $headers));
+            $request = $this->request->api($url, $method, ($sendJson) ? json_encode($data) : $data, $headers);
+            return new Response($request);
         } catch (\Throwable $e) {
             throw new AirtelServiceException('Unable to make request: ' . $e->getMessage(), 0, $e);
         }
