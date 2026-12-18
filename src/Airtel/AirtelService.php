@@ -6,7 +6,9 @@ use Mlangeni\Machinjiri\Core\Artisans\Caching\CacheManager;
 use Mlangeni\Machinjiri\Core\Container;
 use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
 use Mlangeni\Machinjiri\Services\Airtel\Config;
-// use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\KYC\AirtelKYC;
+use Mlangeni\Machinjiri\Services\Airtel\Notification\Notifier;
 
 class AirtelService
 {
@@ -19,9 +21,19 @@ class AirtelService
         $this->cache = $cache ?? $container->resolve(CacheManager::class);
     }
 
-    public function authorize(bool $toSession = false): Authorize 
+    public static function authorize(bool $toSession = false): Authorize 
     {
         return new Authorize($this->config, $this->cache, $toSession);
+    }
+
+    public static function notify(string $partnerCode, string $customerMsisdn, $message): array
+    {
+        return Notifier::notify($partnerCode, $customerMsisdn, $message);
+    }
+
+    public static function inquireKYC(string $msisdn): array 
+    {
+        return AirtelKYC::inquire($msisdn);
     }
 
     
