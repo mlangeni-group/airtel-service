@@ -12,7 +12,7 @@ final class Config
 
     private array $config;
 
-    private string $clientId, $clientSecret, $grantType;
+    private string $clientId, $clientSecret, $grantType, $country, $currency, $privateKey;
 
     public function __construct(private readonly Container $container)
     {
@@ -29,7 +29,7 @@ final class Config
 
         $requiredForAuth = ['client_id', 'client_secret', 'grant_type'];
         foreach ($requiredForAuth as $requirement) {
-            if (!isset($config['client']) || empty($config['client'])) {
+            if (!isset($config['client'][$requirement]) || empty($config['client'][$requirement])) {
                 throw new AirtelServiceException('Invalid Airtel Client credential' . $requirement);
             }
         }
@@ -47,6 +47,9 @@ final class Config
         $this->clientId = $credentials['client_id'];
         $this->clientSecret = $credentials['client_secret'];
         $this->grantType = $credentials['grant_type'] ?? 'client_credentials';
+        $this->country = $credentials['country'];
+        $this->country = $credentials['currency'];
+        $this->privateKey = $credentials['private_key'];
     }
 
     private function fromConfig(): void 
@@ -60,6 +63,12 @@ final class Config
     public function getClientSecret(): string { return $this->clientSecret; }
 
     public function getGrantType(): string { return $this->grantType; }
+
+    public function getCountry(): string { return $this->country; }
+
+    public function getCurrency(): string { return $this->currency; }
+
+    public function getPrivateKey(): string { return $this->privateKey; }
 
     public function getApiUrl(): string 
     { 

@@ -3,12 +3,13 @@
 namespace Mlangeni\Machinjiri\Services\Airtel;
 
 use Mlangeni\Machinjiri\Core\Http\HttpRequest;
+use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
 
 class Request 
 {
     private HttpRequest $request;
 
-    public function __construct(?HttpRequest $httpRequest = null)
+    public function __construct(private Config $config, ?HttpRequest $httpRequest = null)
     {
         $this->request = $httpRequest ?? HttpRequest::createFromGlobals();
     }
@@ -28,8 +29,23 @@ class Request
 
     private function request(string $url, string $method, array $data, array $headers, bool $sendJson = false): Response
     {
-        $headers = array_merge($this->defaultHeaders(), $headers);
+        $headers = array_merge($this->defaultHeaders(), $this->authorizationHeaders(), $headers);
+        $url = $this->config->getApiUrl() . $url;
         return new Response($this->request->api($url, $method, ($sendJson) ? json_encode($data) : $data, $headers));
+    }
+
+    private function authorizationHeaders(): array
+    {
+        if (isset($_SESSION[Authorize::SESSION_NAME])) {
+            $data = $_SESSION[Authorize::SESSION_NAME];
+            return [
+                'Authorization' => 'Bearer ' . $data['access-token'],
+                'X-Country' => $this->config->getCountry(),
+                'X-Currency' => $this->config->getCurrency(),
+            ];
+        }
+
+        return [];
     }
 
 }

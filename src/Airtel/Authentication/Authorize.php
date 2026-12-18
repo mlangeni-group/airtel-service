@@ -28,8 +28,7 @@ class Authorize
 
     private function authorize(bool $toSession = false): void
     {
-        $url = $this->config->getApiUrl() . self::AUTHORIZATION_URL;
-        $response = Request::make($url, 'POST', [
+        $response = Request::make(self::AUTHORIZATION_URL, 'POST', [
             'client_id' => $this->config->getClientId(),
             'client_secret' => $this->config->getClientSecret(),
             'grant_type' => $this->config->getGrantType(),
