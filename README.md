@@ -1,0 +1,346 @@
+# Machinjiri Airtel Service
+
+A comprehensive PHP library for integrating Airtel Money and related Airtel services into applications built with the Machinjiri Framework. This library provides a clean, fluent interface for authentication, collections (USSD push), disbursements, KYC inquiries, notifications, and transaction management.
+
+[![PHP ^8.4](https://img.shields.io/badge/PHP-%5E8.4-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Composer](https://img.shields.io/badge/Composer-2.0%2B-885630?logo=composer&logoColor=white)](https://getcomposer.org/)
+[![License](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
+[![Airtel](https://img.shields.io/badge/Airtel-Africa-red)](LICENSE)
+
+---
+
+## Table of Contents
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Quick Start](#quick-start)
+- [Authentication](#authentication)
+- [Airtel Money Collections](#airtel-money-collections)
+- [Airtel Money Disbursements](#airtel-money-disbursements)
+- [KYC Inquiry](#kyc-inquiry)
+- [Notifications](#notifications)
+- [Encryption & Signing](#encryption--signing)
+- [Error Handling](#error-handling)
+- [Testing](#testing)
+- [License](#license)
+
+---
+
+## Requirements
+
+- **PHP** `^8.4`
+- **phpseclib/phpseclib** `^3.0`
+- Machinjiri Framework core packages (`Container`, `CacheManager`, `HttpRequest`, `HttpResponse`, `Session`, `UlidComponent`, `MachinjiriException`)
+
+For development:
+
+- **PHPUnit** `^10.0`
+- **machinjiri/advocate** `^1.0`
+
+---
+
+## Installation
+
+Install via Composer:
+
+```bash
+composer require machinjiri/airtel-service
+```
+
+---
+
+## Configuration
+
+The library reads its configuration from the Machinjiri container under the `airtel-service` key. Create a configuration file (e.g. `config/airtel-service.php`) with the following structure:
+
+```php
+<?php
+
+return [
+    'client' => [
+        'client_id'     => 'YOUR_CLIENT_ID',
+        'client_secret' => 'YOUR_CLIENT_SECRET',
+        'grant_type'    => 'client_credentials', // optional, defaults to client_credentials
+        'country'       => 'MW',
+        'currency'      => 'MWK',
+        'private_key'   => 'YOUR_PRIVATE_KEY',
+        'pin'           => 'YOUR_AIRTEL_MONEY_PIN',
+    ],
+];
+```
+
+### Configuration Keys
+
+| Key | Required | Description |
+|-----|----------|-------------|
+| `client_id` | ✅ | OAuth2 client ID issued by Airtel |
+| `client_secret` | ✅ | OAuth2 client secret |
+| `grant_type` | ❌ | OAuth2 grant type (defaults to `client_credentials`) |
+| `country` | ✅ | Country code (e.g. `MW` for Malawi) |
+| `currency` | ✅ | Currency code (e.g. `MWK`) |
+| `private_key` | ✅ | Private key used for signing |
+| `pin` | ✅ | Airtel Money PIN (encrypted before transmission) |
+
+> **Note:** The `Config` class validates the presence of `client_id`, `client_secret`, and `grant_type` on instantiation. Missing or empty values throw an `AirtelServiceException`.
+
+### Environments
+
+The library ships with two base URLs:
+
+- **Development/UAT:** `https://openapiuat.airtel.mw`
+- **Production:** `https://openapi.airtel.mw`
+
+---
+
+## Quick Start
+
+```php
+use Mlangeni\Machinjiri\Core\Container;
+use Mlangeni\Machinjiri\Services\Airtel\AirtelService;
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Collections;
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Disbursement;
+
+$container = new Container();
+
+// 1. Authenticate (optionally persist the token to the session)
+AirtelService::authorize(toSession: true);
+
+// 2. Collect a payment from a customer
+$result = Collections::ussdPush('991234567', 5000);
+
+// 3. Disburse funds to a customer
+$result = Disbursement::disburse('991234567', 2500, 'NORMAL', 'B2C');
+```
+
+---
+
+## Authentication
+
+The `Authorize` class handles OAuth2 token retrieval from Airtel's `/auth/oauth2/token` endpoint.
+
+### Usage
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelService;
+
+// Via the facade
+$auth = AirtelService::authorize();
+
+// Or directly
+use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
+
+$auth = new Authorize($config, $cacheManager, toSession: true);
+```
+
+### Available Methods
+
+| Method | Return | Description |
+|--------|--------|-------------|
+| `isAuthorized()` | `bool` | Whether authentication succeeded |
+| `getAccessToken()` | `?string` | The bearer token |
+| `getTokenType()` | `?string` | Token type (typically `Bearer`) |
+| `getTokenExpiry()` | `?int` | Token lifetime in seconds |
+
+### Token Persistence
+
+- **Cache:** Tokens are cached via the Machinjiri `CacheManager` with a generated ULID key and the token's `expires_in` TTL.
+- **Session:** When `toSession: true` is passed, the token is also stored in `$_SESSION[Authorize::SESSION_NAME]`. The `Request` class automatically attaches the `Authorization`, `X-Country`, and `X-Currency` headers whenever a session token is present.
+
+---
+
+## Airtel Money Collections
+
+The `Collections` class exposes the merchant collection endpoints.
+
+### USSD Push
+
+Initiates a payment request that prompts the customer to approve the transaction on their handset.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Collections;
+
+$response = Collections::ussdPush(
+    msisdn: '991234567',
+    amount: 5000,
+    currency: 'MWK',   // optional, defaults to MWK
+    country: 'MW'      // optional, defaults to MW
+);
+```
+
+**Behavior:**
+- Generates a unique reference (ULID) used as both the transaction `reference` and `id`.
+- Sends a signed JSON payload to `/merchant/v1/payments/`.
+- Returns the decoded response body on `200 OK`; otherwise throws an `AirtelServiceException` containing the reference for traceability.
+
+### Refund
+
+```php
+$response = Collections::refund('TX123456789');
+```
+
+Sends the transaction ID to `/standard/v1/payments/refund`.
+
+### Enquiry
+
+```php
+$response = Collections::enquire('TX123456789');
+```
+
+Performs a `GET` on `/standard/v1/payments/{transactionId}`.
+
+---
+
+## Airtel Money Disbursements
+
+The `Disbursement` class handles payouts to customers.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Disbursement;
+
+$response = Disbursement::disburse(
+    msisdn: '991234567',
+    amount: 2500,
+    walletType: 'NORMAL',
+    transactionType: 'B2C'
+);
+```
+
+**Behavior:**
+- Generates a ULID reference.
+- Encrypts the PIN before transmission.
+- Signs the JSON payload using `Encryption::buildSignedHeaders()` and sends it to `/standard/v3/disbursements`.
+- Returns the decoded response on `200 OK`; otherwise throws an `AirtelServiceException` with the reference.
+
+### Disbursement Enquiry
+
+```php
+$response = Disbursement::enquire('TX123456789');
+```
+
+Performs a `GET` on `/standard/v3/disbursements/{transactionId}`.
+
+---
+
+## KYC Inquiry
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\KYC\AirtelKYC;
+
+$kyc = AirtelKYC::inquire('991234567');
+```
+
+Sends a `POST` to `/standard/v1/users/{msisdn}` and returns the customer's KYC data. Throws `AirtelServiceException` on failure.
+
+---
+
+## Notifications
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\Notification\Notifier;
+
+$result = Notifier::notify(
+    partnerCode: 'PARTNER_CODE',
+    customerMsisdn: '991234567',
+    message: ['title' => 'Loan Approved', 'body' => 'Your loan has been approved.']
+);
+```
+
+Sends the notification payload to `/arch-in/web/callback/loans/notify/{partnerCode}`.
+
+---
+
+## Encryption & Signing
+
+The `Encryption` class provides RSA/AES helpers used by the disbursement flow.
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `request()` | Fetches encryption keys from `/v1/rsa/encryption-keys` |
+| `getKey()` | Returns the encryption key from the response |
+| `encrypt(array $data)` | HMAC-SHA256 encodes the payload with the retrieved key, base64-encoded |
+| `buildSignedHeaders(string $payloadJson)` | Produces `x-key` and `x-signature` headers |
+
+### `buildSignedHeaders()` Flow
+
+1. Generates a random 256-bit AES key and 128-bit IV.
+2. Encrypts the JSON payload with **AES-256-CBC**.
+3. Base64-encodes the ciphertext into the `x-signature` header.
+4. Concatenates `base64(aesKey):base64(iv)` and encrypts it with the Airtel **RSA public key** (PKCS#1 padding) into the `x-key` header.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+
+$payload = json_encode(['example' => 'data']);
+$headers = Encryption::buildSignedHeaders($payload);
+
+// $headers === ['x-key' => '...', 'x-signature' => '...']
+```
+
+---
+
+## Error Handling
+
+All library-specific failures throw `Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException`, which extends the framework's `MachinjiriException`.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+
+try {
+    Collections::ussdPush('991234567', 5000);
+} catch (AirtelServiceException $e) {
+    // Handle the failure
+    error_log($e->getMessage());
+}
+```
+
+### Common Exceptions
+
+| Scenario | Message |
+|----------|---------|
+| Missing config | `Config for Airtel Service not found` |
+| Empty client block | `Invalid Airtel Client credentials` |
+| Missing credential | `Invalid Airtel Client credential{requirement}` |
+| Failed transaction | `Unable to complete transaction. Reference: {reference}` |
+| Failed enquiry | `Unable to enquire transaction. TransId: {transactionId}` |
+| Failed KYC | `Failed to inquire Customer KYC` |
+| Failed notification | `Unable to send notification to {msisdn}` |
+| AES encryption failure | `AES encryption failed: {openssl error}` |
+| RSA encryption failure | `RSA encryption failed` |
+
+---
+
+## Testing
+
+Run the test suite with:
+
+```bash
+composer test
+```
+
+or directly:
+
+```bash
+vendor/bin/phpunit
+```
+
+---
+
+## License
+
+This library is released under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+
+---
+
+## Authors
+
+- **Precious Lyson** — Developer ([precious.lyson@gmail.com](mailto:precious.lyson@gmail.com))
+- **Mlangeni Group** — Company ([mlangenigroupqm@gmail.com](mailto:mlangenigroupqm@gmail.com))
+
+---
+
+## Keywords
+
+`mlangeni` · `machinjiri` · `preciouslyson` · `airtel` · `php` · `service` · `api` · `development`
