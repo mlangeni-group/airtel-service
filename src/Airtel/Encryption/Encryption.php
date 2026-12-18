@@ -30,7 +30,7 @@ class Encryption
         return null;
     }
 
-    public function encrypt(array $data): string
+    public static function encrypt(array $data): string
     {
         return base64_encode(hash_hmac(self::ALGORITHM, json_encode($data), self::getKey(), true));
     }
