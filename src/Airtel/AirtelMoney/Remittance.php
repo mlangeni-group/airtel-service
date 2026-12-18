@@ -1,0 +1,111 @@
+<?php
+
+namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
+
+use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\Reference;
+use Mlangeni\Machinjiri\Services\Airtel\Request;
+
+class Remittance
+{
+    private const REMITTANCE_URL = '/openapi/moneytransfer/v2/validate';
+    private const REMITTANCE_TRANSFER = '/openapi/moneytransfer/v2/credit';
+    private const REMITTANCE_STATUS = '/openapi/moneytransfer/v2/checkstatus';
+    private const REFUND_URL = '/openapi/moneytransfer/v2/refund';
+
+    /**
+     * checkEligibility
+     *
+     * @param string $msisdn
+     * @param int $amount
+     * @param ?string $currency
+     * @param ?string $country
+     * @return array
+     */
+    public static function checkEligibility(string $msisdn, int $amount, ?string $currency = null, ?string $country = null): array 
+    {
+        $response       =   Request::make(self::REMITTANCE_URL, 'POST', [
+            'amount'    => $amount,
+            'msisdn'    => $msisdn,
+            'country'   => $country ?? 'MW',
+            'currency'  => $currency ?? 'MWK'
+        ], []);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Unable to fetch eligibility for {$msisdn}");
+    }
+
+    /**
+     * status
+     *
+     * @param string $externalTransId
+     * @param string $country
+     * @return array
+     */
+    public static function status(string $externalTransId, string $country = 'MW'): array 
+    {
+        $response       =   Request::make(self::REMITTANCE_STATUS, 'POST', [
+            'country'    => $country,
+            'extTRID'    => $externalTransId,
+        ], []);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Unable to fetch eligibility for {$msisdn}");
+    }
+
+    /**
+     * transfer
+     *
+     * @param string $msisdn
+     * @param int $amount
+     * @param string $payerCountry
+     * @param string $payerFirstname
+     * @param string $payerLastname
+     * @param string $country
+     * @param string $currency
+     * @return array
+     */
+    public static function transfer(string $msisdn, int $amount, string $payerCountry, string $payerFirstname, string $payerLastname, string $country = 'MW', string $currency = 'MWK'): array 
+    {
+        $reference      =   Reference::generate();
+        $response       =   Request::make(self::REMITTANCE_TRANSFER, 'POST', [
+            'amount'            => $amount,
+            'country'           => $country,
+            'currency'          => $currency,
+            'extTRID'           => $reference,
+            'msisdn'            => $msisdn,
+            'payerCountry'      => $payerCountry,
+            'payerFirstName'    => $payerFirstname,
+            'payerLastName'     => payerLastname,
+            'pin'               => Encryption::encrypt($this->config->getPin()),
+        ], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Unable to complete remittance for {$msisdn}. Reference: {$reference}");
+    }
+
+    public static function refund(string $extTransId, string $country): array 
+    {
+        $response       =   Request::make(self::REMITTANCE_STATUS, 'POST', [
+            'country'   => $country,
+            'txnID'     => $extTransId,
+            'pin'       => Encryption::encrypt($this->config->getPin()),
+        ], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Unable to complete transaction: {$extTransId}");
+    }
+}

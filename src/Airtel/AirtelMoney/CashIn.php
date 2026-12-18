@@ -1,0 +1,49 @@
+<?php
+
+namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
+
+use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\Reference;
+use Mlangeni\Machinjiri\Services\Airtel\Request;
+
+class CashIn
+{
+    private const CASHIN_URL = '/standard/v1/cashin/';
+    private const ENQUIRY_URL = '/standard/v1/payments/';
+
+    public static function payment(string $msisdn, int $amount, array $context): array
+    {
+        $reference  = Reference::generate();
+        $response   = Request::make(self::CASHIN_URL, 'POST', [
+            'subscriber'    =>  [
+                'msisdn'    =>  $msisdn,
+            ],
+            'transaction'   => [
+                'amount'    => $amount,
+                'id'        => $reference,
+            ],
+            'additional_info'   =>  $context,
+            'reference'     =>  $reference,
+            'pin'           =>  Encryption::encrypt($this->config->getPin())
+        ], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Unable to complete cashin payment to: {$msisdn} of amount {$amount}. Reference: {$reference}");
+    }
+
+    public static function status(string $transId): array
+    {
+        $response   = Request::make(self::CASHIN_URL . $transId, 'GET', [], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Unable to fetch transaction status: {$transId}");
+
+    }
+}
