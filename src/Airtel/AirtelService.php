@@ -25,7 +25,7 @@ class AirtelService
         }
     }
 
-    public function authorize(bool $toSession = false): Authorize 
+    public static function authorize(bool $toSession = false): Authorize 
     {
         return new Authorize($this->config, $this->cache, $toSession);
     }
