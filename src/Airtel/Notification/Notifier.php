@@ -7,6 +7,14 @@ use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Notifier
 {
+    /**
+     * notify
+     *
+     * @param string $partnerCode
+     * @param string $customerMsisdn
+     * @param array $message
+     * @return array
+     */
     private const NOTIFICATION_URL = '/arch-in/web/callback/loans/notify/';
 
     /**

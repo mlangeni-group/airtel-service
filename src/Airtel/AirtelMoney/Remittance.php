@@ -94,6 +94,13 @@ class Remittance
         throw new AirtelServiceException("Unable to complete remittance for {$msisdn}. Reference: {$reference}");
     }
 
+    /**
+     * refund
+     *
+     * @param string $extTransId
+     * @param string $country
+     * @return array
+     */
     public static function refund(string $extTransId, string $country): array 
     {
         $response       =   Request::make(self::REMITTANCE_STATUS, 'POST', [

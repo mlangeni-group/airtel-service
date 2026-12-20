@@ -9,17 +9,59 @@ use Mlangeni\Machinjiri\Core\Http\HttpRequest;
 use Mlangeni\Machinjiri\Services\Airtel\Authentication\Authorize;
 use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 
+/**
+ * Request
+ */
 class Request 
 {
+    /**
+     * request
+     *
+     * @var HttpRequest
+     */
     private HttpRequest $request;
+    /**
+     * cache
+     *
+     * @var CacheManager
+     */
     private CacheManager $cache;
+    /**
+     * logger
+     *
+     * @var Logger
+     */
     private Logger $logger;
+
+    /**
+     * event
+     *
+     * @var EventListener
+     */
     private EventListener $event;
 
+    /**
+     * @var const REQUEST_EVENT_ID = 56001412; private static bool
+     */
     private const REQUEST_EVENT_ID = 56001412;
 
+    /**
+     * shouldAuthorise
+     *
+     * @var bool
+     */
     private static bool $shouldAuthorise = false;
 
+    /**
+     * __construct
+     *
+     * @param Config $config
+     * @param ?HttpRequest $httpRequest
+     * @param ?CacheManager $cache
+     * @param ?Logger $logger
+     * @param ?EventListener $event
+     * @return void
+     */
     public function __construct(private Config $config, ?HttpRequest $httpRequest = null, ?CacheManager $cache = null, ?Logger $logger = null, ?EventListener $event = null)
     {
         $this->request = $httpRequest ?? HttpRequest::createFromGlobals();
@@ -28,6 +70,11 @@ class Request
         $this->event = $event ?? resolve(EventListener::class);
     }
 
+    /**
+     * defaultHeaders
+     *
+     * @return array
+     */
     private function defaultHeaders(): array 
     {
         return [
@@ -36,11 +83,31 @@ class Request
         ];
     }
 
+    /**
+     * make
+     *
+     * @param string $url
+     * @param string $method
+     * @param array $data
+     * @param array $headers
+     * @param bool $sendJson
+     * @return Response
+     */
     public static function make(string $url, string $method, array $data, array $headers, bool $sendJson = false): Response
     {
         return new self(new Config())->request($url, $method, $data, $headers, $sendJson);
     }
 
+    /**
+     * request
+     *
+     * @param string $url
+     * @param string $method
+     * @param array $data
+     * @param array $headers
+     * @param bool $sendJson
+     * @return Response
+     */
     private function request(string $url, string $method, array $data, array $headers, bool $sendJson = false): Response
     {
         if (!self::$shouldAuthorise && empty($this->authorizationHeaders())) {
@@ -67,6 +134,11 @@ class Request
         
     }
 
+    /**
+     * authorizationHeaders
+     *
+     * @return array
+     */
     private function authorizationHeaders(): array
     {
         $headers = [
@@ -91,6 +163,12 @@ class Request
         return [];
     }
 
+    /**
+     * shouldAuthorise
+     *
+     * @param bool $shouldAuthorise
+     * @return void
+     */
     public static function shouldAuthorise(bool $shouldAuthorise = false): void
     {
         self::$shouldAuthorise = $shouldAuthorise;

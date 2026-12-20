@@ -12,6 +12,14 @@ class CashOut
     private const CASHOUT_URL = '/standard/v1/cashout/';
     private const ENQUIRY_URL = '/standard/v1/payments/';
 
+    /**
+     * payment
+     *
+     * @param string $msisdn
+     * @param int $amount
+     * @param array $context
+     * @return array
+     */
     public static function payment(string $msisdn, int $amount, array $context): array
     {
         $reference  = Reference::generate();
@@ -35,6 +43,12 @@ class CashOut
         throw new AirtelServiceException("Unable to complete cashout payment to: {$msisdn} of amount {$amount}. Reference: {$reference}");
     }
 
+    /**
+     * status
+     *
+     * @param string $transId
+     * @return array
+     */
     public static function status(string $transId): array
     {
         $response   = Request::make(self::CASHIN_URL . $transId, 'GET', [], [], true);
