@@ -51,7 +51,7 @@ class CashOut
      */
     public static function status(string $transId): array
     {
-        $response   = Request::make(self::CASHIN_URL . $transId, 'GET', [], [], true);
+        $response   = Request::make(self::CASHOUT_URL . $transId, 'GET', [], [], true);
 
         if ($response->getStatusCode() == 200) {
             return $response->getRaw();

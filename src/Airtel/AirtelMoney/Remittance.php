@@ -83,7 +83,7 @@ class Remittance
             'msisdn'            => $msisdn,
             'payerCountry'      => $payerCountry,
             'payerFirstName'    => $payerFirstname,
-            'payerLastName'     => payerLastname,
+            'payerLastName'     => $payerLastname,
             'pin'               => Encryption::encrypt($this->config->getPin()),
         ], [], true);
 
