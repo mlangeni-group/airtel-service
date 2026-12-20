@@ -19,6 +19,10 @@ class AirtelService
     {
         $this->config = new Config($container);
         $this->cache = $cache ?? $container->resolve(CacheManager::class);
+
+        if ($this->config->autoAuthorise()) {
+            $this->authorize(true);
+        }
     }
 
     public function authorize(bool $toSession = false): Authorize 

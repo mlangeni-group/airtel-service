@@ -6,6 +6,7 @@ use Mlangeni\Machinjiri\Core\Artisans\Caching\CacheManager;
 use Mlangeni\Machinjiri\Core\Authentication\Session;
 use Mlangeni\Machinjiri\Core\Components\UUID\ULID\UlidComponent;
 use Mlangeni\Machinjiri\Services\Airtel\Config;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Authorize 
@@ -31,6 +32,8 @@ class Authorize
 
     private function authorize(bool $toSession = false): void
     {
+        Request::shouldAuthorise(true);
+        
         $response = Request::make(self::AUTHORIZATION_URL, 'POST', [
             'client_id' => $this->config->getClientId(),
             'client_secret' => $this->config->getClientSecret(),
@@ -56,8 +59,10 @@ class Authorize
             if ($toSession) {
                 $this->setSession($data);
             }
+            return;
 
         }
+        throw new AirtelServiceException("Unable to authorise Client '{$this->config->getClientId()}'. Kindly check the Credentials and try again.");
     }
 
     public function isAuthorized(): bool { return $this->authorized; }
