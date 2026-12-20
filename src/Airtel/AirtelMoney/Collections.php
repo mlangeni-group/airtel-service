@@ -12,6 +12,15 @@ class Collections
     private const REFUND_URL = '/standard/v1/payments/refund';
     private const ENQUIRY_URL = '/standard/v1/payments/';
 
+    /**
+     * ussdPush
+     *
+     * @param string $msisdn
+     * @param int $amount
+     * @param ?string $currency
+     * @param ?string $country
+     * @return array
+     */
     public static function ussdPush(string $msisdn, int $amount, ?string $currency = null, ?string $country = null): array 
     {
         $reference  = Reference::generate(); 
@@ -36,6 +45,12 @@ class Collections
         throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
     }
 
+    /**
+     * refund
+     *
+     * @param string $transactionId
+     * @return array
+     */
     public static function refund(string $transactionId): array 
     {
         $response   = Request::make(self::REFUND_URL, 'POST', [
@@ -51,6 +66,12 @@ class Collections
         throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
     }
 
+    /**
+     * enquire
+     *
+     * @param string $transactionId
+     * @return array
+     */
     public static function enquire(string $transactionId): array 
     {
         $response   = Request::make(self::ENQUIRY_URL . $transactionId, 'GET', [], [], true);

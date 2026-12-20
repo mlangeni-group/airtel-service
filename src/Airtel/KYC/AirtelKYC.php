@@ -7,8 +7,20 @@ use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class AirtelKYC
 {
+    /**
+     * inquire
+     *
+     * @param string $msisdn
+     * @return array
+     */
     private const KYC_URL = '/standard/v1/users/';
 
+    /**
+     * inquire
+     *
+     * @param string $msisdn
+     * @return array
+     */
     public static function inquire(string $msisdn): array
     {
         $response = Request::make(self::KYC_URL . $msisdn, 'POST', [], []);

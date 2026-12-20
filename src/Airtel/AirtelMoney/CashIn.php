@@ -12,6 +12,14 @@ class CashIn
     private const CASHIN_URL = '/standard/v1/cashin/';
     private const ENQUIRY_URL = '/standard/v1/payments/';
 
+    /**
+     * payment
+     *
+     * @param string $msisdn
+     * @param int $amount
+     * @param array $context
+     * @return array
+     */
     public static function payment(string $msisdn, int $amount, array $context): array
     {
         $reference  = Reference::generate();
@@ -35,6 +43,12 @@ class CashIn
         throw new AirtelServiceException("Unable to complete cashin payment to: {$msisdn} of amount {$amount}. Reference: {$reference}");
     }
 
+    /**
+     * status
+     *
+     * @param string $transId
+     * @return array
+     */
     public static function status(string $transId): array
     {
         $response   = Request::make(self::CASHIN_URL . $transId, 'GET', [], [], true);

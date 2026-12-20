@@ -11,18 +11,51 @@ use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Authorize 
 {
+    /**
+     * authorized
+     *
+     * @var const AUTHORIZATION_URL = '/auth/oauth2/token'; public const SESSION_NAME = "AirtelServiceAuthentication"; public const SESSION_CACHE_KEY = "client-auth-key"; private bool
+     */
     private const AUTHORIZATION_URL = '/auth/oauth2/token';
+    /**
+     * authorized
+     *
+     * @var const SESSION_NAME = "AirtelServiceAuthentication"; public const SESSION_CACHE_KEY = "client-auth-key"; private bool
+     */
     public const SESSION_NAME = "AirtelServiceAuthentication";
+    /**
+     * authorized
+     *
+     * @var const SESSION_CACHE_KEY = "client-auth-key"; private bool
+     */
     public const SESSION_CACHE_KEY = "client-auth-key";
 
+    /**
+     * authorized
+     *
+     * @var bool
+     */
     private bool $authorized = false;
     private string $accessToken = '';
     private string $tokenType = '';
     private int $expires = 0;
 
     private CacheManager $cacheManager;
+    /**
+     * session
+     *
+     * @var Session
+     */
     private Session $session;
 
+    /**
+     * __construct
+     *
+     * @param Config $config
+     * @param ?CacheManager $cacheManager
+     * @param bool $toSession
+     * @return void
+     */
     public function __construct(private Config $config, ?CacheManager $cacheManager = null, bool $toSession = false) 
     {
         $this->cacheManager = $cacheManager ?? resolve(CacheManager::class);
@@ -30,6 +63,12 @@ class Authorize
         $this->authorize($toSession);
     }
 
+    /**
+     * authorize
+     *
+     * @param bool $toSession
+     * @return void
+     */
     private function authorize(bool $toSession = false): void
     {
         Request::shouldAuthorise(true);
@@ -65,14 +104,40 @@ class Authorize
         throw new AirtelServiceException("Unable to authorise Client '{$this->config->getClientId()}'. Kindly check the Credentials and try again.");
     }
 
+    /**
+     * isAuthorized
+     *
+     * @return bool
+     */
     public function isAuthorized(): bool { return $this->authorized; }
 
+    /**
+     * getAccessToken
+     *
+     * @return ?string
+     */
     public function getAccessToken(): ?string { return $this->accessToken; }
 
+    /**
+     * getTokenType
+     *
+     * @return ?string
+     */
     public function getTokenType(): ?string { return $this->tokenType; }
 
+    /**
+     * getTokenExpiry
+     *
+     * @return ?int
+     */
     public function getTokenExpiry(): ?int { return $this->expires; }
 
+    /**
+     * setSession
+     *
+     * @param array $data
+     * @return void
+     */
     private function setSession(array $data): void 
     {
         $this->session->regenerateId();
@@ -80,6 +145,12 @@ class Authorize
         return;
     }
 
+    /**
+     * cache
+     *
+     * @param array $data
+     * @return void
+     */
     private function cache(array $data): void 
     {
         $key = UlidComponent::generate();
