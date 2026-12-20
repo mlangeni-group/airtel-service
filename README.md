@@ -28,7 +28,6 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Testing](#testing)
 - [License](#license)
 - [Authors](#authors)
-- [Keywords](#keywords)
 
 ---
 
