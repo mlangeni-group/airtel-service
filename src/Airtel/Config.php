@@ -16,6 +16,8 @@ final class Config
 
     private mixed $pin;
 
+    private bool $autoAuthorise = false;
+
     private Container $container;
 
     public function __construct(?Container $container = null)
@@ -56,6 +58,7 @@ final class Config
         $this->currency = $credentials['currency'];
         $this->privateKey = $credentials['private_key'];
         $this->pin = $credentials['pin'];
+        $this->autoAuthorise = (bool) $credentials['auto_authorise'] ?? $credentials['auto_authorize'] ?? false;
     }
 
     private function fromConfig(): void 
@@ -77,6 +80,8 @@ final class Config
     public function getPrivateKey(): string { return $this->privateKey; }
 
     public function getPin(): string { return $this->pin; }
+
+    public function autoAuthorise(): bool { return $this->autoAuthorise; }
 
     public function getApiUrl(): string 
     { 
