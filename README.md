@@ -40,24 +40,11 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 
 ## Installation
 
-The package is distributed privately and is required through Composer. In the host application it is loaded via a path repository (symlinked):
+Install the package using composer:
 
-```json
-"repositories": [
-    {
-        "type": "path",
-        "url": "/home/ison/devops/php/build/airtel-service",
-        "options": { "symlink": true }
-    }
-],
-"require": {
-    "machinjiri/airtel-service": "*"
-}
+```bash
+composer require machinjiri/airtel-service
 ```
-
-Then run `composer install` (or `composer update`).
-
-> The library is autoloaded under the `Mlangeni\Machinjiri\Services\Airtel\` namespace (PSR-4, maps to `src/Airtel`).
 
 ---
 
