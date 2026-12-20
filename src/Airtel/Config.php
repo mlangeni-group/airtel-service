@@ -121,7 +121,7 @@ final class Config
         $this->currency = $credentials['currency'];
         $this->privateKey = $credentials['private_key'];
         $this->pin = $credentials['pin'];
-        $this->autoAuthorise = (bool) $credentials['auto_authorise'] ?? $credentials['auto_authorize'] ?? false;
+        $this->autoAuthorise = (bool) ($credentials['auto_authorise'] ?? $credentials['auto_authorize'] ?? false);
     }
 
     /**
