@@ -404,9 +404,3 @@ This library is released under a **Proprietary / Commercial License**. See the [
 
 - **Precious Lyson** — Developer ([precious.lyson@gmail.com](mailto:precious.lyson@gmail.com))
 - **Mlangeni Group** — Company ([mlangenigroupqm@gmail.com](mailto:mlangenigroupqm@gmail.com))
-
----
-
-## Keywords
-
-`mlangeni` · `machinjiri` · `preciouslyson` · `airtel` · `php` · `service` · `api` · `development`
