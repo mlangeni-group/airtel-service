@@ -102,6 +102,10 @@ $container = new Container();
 
 // 1. Authenticate (instance method on AirtelService)
 $airtel = new AirtelService($container);
+// or resolve it from the service container
+$airtel = $container->resolve(AirtelService::class);
+
+
 $airtel->authorize(toSession: true);
 
 // 2. Collect a payment from a customer (USSD push)
