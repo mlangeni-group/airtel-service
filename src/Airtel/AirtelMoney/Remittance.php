@@ -25,6 +25,7 @@ class Remittance
      */
     public static function checkEligibility(string $msisdn, int $amount, ?string $currency = null, ?string $country = null): array 
     {
+        $service = new static();
         $response       =   Request::make(self::REMITTANCE_URL, 'POST', [
             'amount'    => $amount,
             'msisdn'    => $msisdn,
@@ -33,10 +34,10 @@ class Remittance
         ], []);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Unable to fetch eligibility for {$msisdn}");
+        $response->handleFailure($service);
     }
 
     /**
@@ -48,16 +49,17 @@ class Remittance
      */
     public static function status(string $externalTransId, string $country = 'MW'): array 
     {
+        $service = new static();
         $response       =   Request::make(self::REMITTANCE_STATUS, 'POST', [
             'country'    => $country,
             'extTRID'    => $externalTransId,
         ], []);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Unable to fetch eligibility for {$msisdn}");
+        $response->handleFailure($service);
     }
 
     /**
@@ -74,6 +76,7 @@ class Remittance
      */
     public static function transfer(string $msisdn, int $amount, string $payerCountry, string $payerFirstname, string $payerLastname, string $country = 'MW', string $currency = 'MWK'): array 
     {
+        $service        =   new static();
         $reference      =   Reference::generate();
         $response       =   Request::make(self::REMITTANCE_TRANSFER, 'POST', [
             'amount'            => $amount,
@@ -88,10 +91,10 @@ class Remittance
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Unable to complete remittance for {$msisdn}. Reference: {$reference}");
+        $response->handleFailure($service);
     }
 
     /**
@@ -103,6 +106,7 @@ class Remittance
      */
     public static function refund(string $extTransId, string $country): array 
     {
+        $service        =   new static();
         $response       =   Request::make(self::REMITTANCE_STATUS, 'POST', [
             'country'   => $country,
             'txnID'     => $extTransId,
@@ -110,9 +114,9 @@ class Remittance
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Unable to complete transaction: {$extTransId}");
+        $response->handleFailure($service);
     }
 }
