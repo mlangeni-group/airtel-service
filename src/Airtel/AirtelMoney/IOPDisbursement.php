@@ -22,14 +22,15 @@ class IOPDisbursement
 
     public static function enquireInstitution(string $category = self::CATEGORY_MNO): array 
     {
+        $service    =   new static();
         $response   =   Request::make(self::INSTITUTION_ENQUIRY_ENDPOINT, 'POST', [
             'institute_category'    =>  self::validateCategory($category)
         ], [], true);
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+        $response->handleFailure($service);
 
     }
 
@@ -48,6 +49,7 @@ class IOPDisbursement
     {
         $identifierType  = self::validateIdentifierType(identifierType);
 
+        $service    =   new static();
         $response   =   Request::make(self::USER_ENQUIRY_ENDPOINT, 'POST', [
             'payee'    =>  [
                 'identifier_type'   => $identifierType,
@@ -59,10 +61,10 @@ class IOPDisbursement
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+        $response->handleFailure($service);
 
     }
 
@@ -70,6 +72,7 @@ class IOPDisbursement
     {
         $identifierType  = strtoupper($identifierType);
 
+        $service    =   new static();
         $response   =   Request::make(self::PAYMENTS_ENDPOINT, 'POST', [
             'payee'    =>  [
                 'identifier_type'   => $identifierType,
@@ -87,10 +90,10 @@ class IOPDisbursement
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+        $response->handleFailure($service);
 
     }
 
@@ -105,11 +108,12 @@ class IOPDisbursement
     {
         $response   =   Request::make(self::PAYMENTS_ENDPOINT . $transactionId, 'GET', [], [], true);
 
+        $service    =  new static();
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+        $response->handleFailure($service);
     }
 
 

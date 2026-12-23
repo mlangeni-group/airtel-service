@@ -3,7 +3,6 @@
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -22,6 +21,7 @@ class CashIn
      */
     public static function payment(string $msisdn, int $amount, array $context): array
     {
+        $service    = new static();
         $reference  = Reference::generate();
         $response   = Request::make(self::CASHIN_URL, 'POST', [
             'subscriber'    =>  [
@@ -37,10 +37,10 @@ class CashIn
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Unable to complete cashin payment to: {$msisdn} of amount {$amount}. Reference: {$reference}");
+        $response->handleFailure($service);
     }
 
     /**
@@ -51,13 +51,14 @@ class CashIn
      */
     public static function status(string $transId): array
     {
+        $service    = new static();
         $response   = Request::make(self::CASHIN_URL . $transId, 'GET', [], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException("Unable to fetch transaction status: {$transId}");
+        $response->handleFailure($service);
 
     }
 }

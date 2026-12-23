@@ -2,7 +2,6 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -23,6 +22,7 @@ class Collections
      */
     public static function ussdPush(string $msisdn, int $amount, ?string $currency = null, ?string $country = null): array 
     {
+        $service    = new static();
         $reference  = Reference::generate(); 
         $response   = Request::make(self::COLLECTIONS_URL, 'POST', [
             'reference'     => $reference,
@@ -39,10 +39,10 @@ class Collections
             ]
         ], [], true);
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
+        $response->handleFailure($service);
     }
 
     /**
@@ -53,6 +53,7 @@ class Collections
      */
     public static function refund(string $transactionId): array 
     {
+        $service = new static();
         $response   = Request::make(self::REFUND_URL, 'POST', [
             'transaction'   => [
                 'airtel_money_id'    => $transactionId,
@@ -60,10 +61,10 @@ class Collections
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
+        $response->handleFailure($service);
     }
 
     /**
@@ -74,12 +75,13 @@ class Collections
      */
     public static function enquire(string $transactionId): array 
     {
+        $service = new static();
         $response   = Request::make(self::ENQUIRY_URL . $transactionId, 'GET', [], [], true);
         
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
+        $response->handleFailure($service);
     }
 }

@@ -4,7 +4,6 @@ namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -60,12 +59,13 @@ class Disbursement
             ]
         ];
 
+        $service = new static();
         $response = Request::make(self::DISBURSEMENTS_URL, 'POST', $payload, Encryption::buildSignedHeaders(json_encode($payload)), true);
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
+        $response->handleFailure($service);
     }
 
     /**
@@ -76,12 +76,13 @@ class Disbursement
      */
     public static function enquire(string $transactionId): array 
     {
+        $service = new static();
         $response = Request::make(self::DISBURSEMENTS_URL . DIRECTORY_SEPARATOR . $transactionId, 'GET', [], [], true);
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to enquire transaction. TransId: ' . $transactionId);
+        $response->handleFailure($service);
     }
 
 }

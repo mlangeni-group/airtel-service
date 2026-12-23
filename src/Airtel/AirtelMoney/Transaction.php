@@ -2,7 +2,6 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Transaction
@@ -21,12 +20,12 @@ class Transaction
      */
     public static function summary(): array 
     {
+        $service = new static();
         $response       =   Request::make(self::TRANSACTIONS_URL, 'GET', [], []);
 
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
-
-        throw new AirtelServiceException('Unable to fetch AirtelMoney Transaction Summary');
+        $response->handleFailure($service);
     }
 }

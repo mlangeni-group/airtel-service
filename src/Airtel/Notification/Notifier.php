@@ -2,7 +2,6 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\Notification;
 
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Notifier
@@ -24,19 +23,20 @@ class Notifier
      * @param string $customerMsisdn
      * @param array $message
      * @return array
-     * @throws AirtelServiceException
      */
     public static function notify(string $partnerCode, string $customerMsisdn, array $message): array
     {
+        $service = new static();
         $response = Request::make(self::NOTIFICATION_URL . $partnerCode, 'POST', [
             'partnerCode'       => $partnerCode,
             'customerMsisdn'    => $customerMsisdn,
             'message'           => $message
         ], [], true);
+
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to send notification to ' . $customerMsisdn);
+        $response->handleFailure($service);
     }
 }
