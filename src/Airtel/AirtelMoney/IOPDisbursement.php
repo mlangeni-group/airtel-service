@@ -1,0 +1,116 @@
+<?php
+
+namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
+
+use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\Reference;
+use Mlangeni\Machinjiri\Services\Airtel\Request;
+
+class IOPDisbursement
+{
+    private const INSTITUTION_ENQUIRY_ENDPOINT = '/interops/v1/institutions/';
+    private const USER_ENQUIRY_ENDPOINT = '/interops/v1/user-info/';
+    private const PAYMENTS_ENDPOINT = '/interops/v1/payments/';
+
+    private const CATEGORY_BANK = 'BANK';
+    private const CATEGORY_MNO = 'MNO';
+    private const CATEGORY_MERCHANT = 'MERCHANT';
+    private const CATEGORY_PSB = 'PSB';
+
+    private array $identifierTypes = ['BUSINESS', 'MSISDN'];
+
+    public static function enquireInstitution(string $category = self::CATEGORY_MNO): array 
+    {
+        $response   =   Request::make(self::INSTITUTION_ENQUIRY_ENDPOINT, 'POST', [
+            'institute_category'    =>  self::validateCategory($category)
+        ], [], true);
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+
+    }
+
+    private static function validateCategory(string $category): string|null 
+    {
+        $category = strtoupper($category);
+        if (($category == self::CATEGORY_BANK
+        || $category == self::CATEGORY_MERCHANT
+        || $category == self::CATEGORY_MNO
+        || $category == self::CATEGORY_PSB)) return $category;
+
+        throw new AirtelServiceException("Unknown Institution category '{$category}' supplied for this operation");
+    }
+
+    public static function enquireUser(string $identifierType, string $identifierValue, string $institutionCode, string $instituteCategory = self::CATEGORY_MNO, array $context = []): array 
+    {
+        $identifierType  = self::validateIdentifierType(identifierType);
+
+        $response   =   Request::make(self::USER_ENQUIRY_ENDPOINT, 'POST', [
+            'payee'    =>  [
+                'identifier_type'   => $identifierType,
+                'identifier_value'  => $identifierValue,
+                'institute_category'=> self::validateCategory(instituteCategory),
+                'institution_code'  => $institutionCode
+            ],
+            'additional_info'       => $context
+        ], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+
+    }
+
+    public static function pay(int $amount, string $identifierType, string $identifierValue, string $institutionCode, string $instituteCategory = self::CATEGORY_MNO, string $currency = 'MWK'): array 
+    {
+        $identifierType  = strtoupper($identifierType);
+
+        $response   =   Request::make(self::PAYMENTS_ENDPOINT, 'POST', [
+            'payee'    =>  [
+                'identifier_type'   => $identifierType,
+                'identifier_value'  => $identifierValue,
+                'institute_category'=> self::validateCategory(instituteCategory),
+                'institution_code'  => $institutionCode,
+                'currency'          => $currency
+            ],
+            'transaction'   => [
+                'id'        => Reference::generate(),
+                'amount'    => $amount,
+                'reference' => Reference::generate(),
+            ],
+            'pin'   => Encryption::encrypt($this->config->getPin()),
+        ], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+
+    }
+
+    private static function validateIdentifierType(string $type): string 
+    {
+        $identifierType  = strtoupper($type);
+        if (!in_array($identifierType, $this->identifierTypes)) throw new AirtelServiceException("Invalid identifier type {$identifierType}");
+        return $identifierType;
+    }
+
+    public static function getTransaction(string $transactionId): array 
+    {
+        $response   =   Request::make(self::PAYMENTS_ENDPOINT . $transactionId, 'GET', [], [], true);
+
+        if ($response->getStatusCode() == 200) {
+            return $response->getRaw();
+        }
+
+        throw new AirtelServiceException("Could not enquire Institution's details. Try again.");
+    }
+
+
+}
