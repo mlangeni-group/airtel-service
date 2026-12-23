@@ -3,7 +3,6 @@
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 

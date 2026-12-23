@@ -2,7 +2,6 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
-use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Transaction
