@@ -60,12 +60,13 @@ class Disbursement
             ]
         ];
 
+        $service = new static();
         $response = Request::make(self::DISBURSEMENTS_URL, 'POST', $payload, Encryption::buildSignedHeaders(json_encode($payload)), true);
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to complete transaction. Reference: ' . $reference);
+        $response->handleFailure($service);
     }
 
     /**
@@ -76,12 +77,13 @@ class Disbursement
      */
     public static function enquire(string $transactionId): array 
     {
+        $service = new static();
         $response = Request::make(self::DISBURSEMENTS_URL . DIRECTORY_SEPARATOR . $transactionId, 'GET', [], [], true);
         if ($response->getStatusCode() == 200) {
-            return $response->getRaw();
+            return $response->handleSuccess($service);
         }
 
-        throw new AirtelServiceException('Unable to enquire transaction. TransId: ' . $transactionId);
+        $response->handleFailure($service);
     }
 
 }
