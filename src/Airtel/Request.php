@@ -129,7 +129,7 @@ class Request
                 'error' => $e->getMessage(),
                 'payload' => $payload
             ]);
-            throw new AirtelServiceException('Unable to complete request: ' . $e->getMessage());
+            throw new AirtelServiceException('Unable to complete request: ' . $e->getMessage(), 20051998, $e, $payload);
         }
         
     }
