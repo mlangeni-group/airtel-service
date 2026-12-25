@@ -18,7 +18,7 @@ class OverDraftLoans
     public static function apply(LoanBuilder|array $loan): array 
     {
         if ($loan instanceof LoanBuilder) {
-            $loan = LoanBuilder->toArray();
+            $loan = $loan->buildForApplication();
         }
 
         $service  = new static();
@@ -32,7 +32,7 @@ class OverDraftLoans
     public static function repayment(LoanBuilder|array $loan): array 
     {
         if ($loan instanceof LoanBuilder) {
-            $loan = LoanBuilder->toArray();
+            $loan = $loan->buildForRepayment();
         }
 
         $service  = new static();
@@ -45,10 +45,6 @@ class OverDraftLoans
 
     public static function userKYC(string $msisdn): array 
     {
-        if ($loan instanceof LoanBuilder) {
-            $loan = LoanBuilder->toArray();
-        }
-
         $service  = new static();
         $response = Request::make(self::KYC_ENDPOINT, 'POST', [
             'customer_msisdn'   => $msisdn,
@@ -60,12 +56,12 @@ class OverDraftLoans
         $response->handleFailure($service);
     }
 
-    public static function enquire(string $txnId, string $loadId): array 
+    public static function enquire(string $txnId, string $loanId): array 
     {
         $service  = new static();
         $response = Request::make(self::ENQUIRY_ENDPOINT, 'POST', [
             'txn_id'   => $txnId,
-            'loan_id'    => $loadId
+            'loan_id'    => $loanId
         ], [], true);
         if ($response->getStatusCode() == 200) {
             return $response->handleSuccess($service);
