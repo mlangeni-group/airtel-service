@@ -19,7 +19,11 @@ class IOPDisbursement
     private const CATEGORY_MERCHANT = 'MERCHANT';
     private const CATEGORY_PSB = 'PSB';
 
-    private array $identifierTypes = ['BUSINESS', 'MSISDN'];
+    private static array $identifierTypes = ['BUSINESS', 'MSISDN'];
+
+    private Config $config;
+
+    public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
 
     private Config $config;
 
@@ -52,14 +56,14 @@ class IOPDisbursement
 
     public static function enquireUser(string $identifierType, string $identifierValue, string $institutionCode, string $instituteCategory = self::CATEGORY_MNO, array $context = []): array 
     {
-        $identifierType  = self::validateIdentifierType(identifierType);
+        $identifierType  = self::validateIdentifierType($identifierType);
 
         $service    =   new static();
         $response   =   Request::make(self::USER_ENQUIRY_ENDPOINT, 'POST', [
             'payee'    =>  [
                 'identifier_type'   => $identifierType,
                 'identifier_value'  => $identifierValue,
-                'institute_category'=> self::validateCategory(instituteCategory),
+                'institute_category'=> self::validateCategory($instituteCategory),
                 'institution_code'  => $institutionCode
             ],
             'additional_info'       => $context
@@ -91,7 +95,7 @@ class IOPDisbursement
                 'amount'    => $amount,
                 'reference' => Reference::generate(),
             ],
-            'pin'   => Encryption::encrypt($this->config->getPin()),
+            'pin'   => Encryption::encrypt((new Config())->getPin()),
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
@@ -105,7 +109,7 @@ class IOPDisbursement
     private static function validateIdentifierType(string $type): string 
     {
         $identifierType  = strtoupper($type);
-        if (!in_array($identifierType, $this->identifierTypes)) throw new AirtelServiceException("Invalid identifier type {$identifierType}");
+        if (!in_array($identifierType, self::$identifierTypes)) throw new AirtelServiceException("Invalid identifier type {$identifierType}");
         return $identifierType;
     }
 

@@ -38,7 +38,7 @@ class CashOut
             ],
             'additional_info'   =>  $context,
             'reference'     =>  $reference,
-            'pin'           =>  Encryption::encrypt($this->config->getPin())
+            'pin'           =>  Encryption::encrypt((new Config())->getPin())
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
