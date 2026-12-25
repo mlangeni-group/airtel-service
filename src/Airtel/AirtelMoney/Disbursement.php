@@ -11,13 +11,15 @@ class Disbursement
 {
     private const DISBURSEMENTS_URL = ' /standard/v3/disbursements';
 
+    private Config $config;
+
     /**
      * __construct
      *
      * @param Config $config
      * @return void
      */
-    public function __construct(private Config $config) {}
+    public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
 
     /**
      * disburse
