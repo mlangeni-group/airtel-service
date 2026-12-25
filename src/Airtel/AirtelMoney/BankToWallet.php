@@ -10,6 +10,8 @@ class BankToWallet
 {
     private const BANK_TO_WALLET_ENDPOINT = '/bank-to-wallet/v1/payments/';
 
+    private static array $addressTypes = ['MOBILE'];
+
     /**
      * payment
      *
@@ -61,6 +63,13 @@ class BankToWallet
         }
 
         $response->handleFailure($service);
+    }
+
+    private static function validateAddressType(string $type): string 
+    {
+        $type = strtoupper($type);
+        if (in_array($type, self::$addressTypes)) return $type;
+        throw new AirtelServiceException("Address type {$type} not supported");
     }
     
 }
