@@ -19,6 +19,7 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Airtel Money Collections](#airtel-money-collections)
 - [Airtel Money Disbursements](#airtel-money-disbursements)
 - [Airtel Money IOP Disbursements](#airtel-money-iop-disbursements)
+- [Bank to Wallet](#bank-to-wallet)
 - [Cash-In / Cash-Out](#cash-in--cash-out)
 - [Remittance](#remittance)
 - [Transaction Summary](#transaction-summary)
@@ -253,6 +254,24 @@ $status = IOPDisbursement::getTransaction('TX123456789');
 - `enquireUser` POSTs to `/interops/v1/user-info/` with payee details.
 - `pay` POSTs to `/interops/v1/payments/`, encrypting the PIN and signing the payload.
 - `getTransaction` performs a `GET` on `/interops/v1/payments/{transactionId}`.
+
+---
+
+## Bank to Wallet
+
+The `BankToWallet` class handles bank-to-wallet payments.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\BankToWallet;
+
+$response = BankToWallet::payment('991234567', 5000, 'MOBILE', 'top-up', ['note' => 'ctx']);
+
+$status = BankToWallet::enquire('TX123456789');
+```
+
+**Behavior:**
+- `payment` POSTs to `/bank-to-wallet/v1/payments/`.
+- `enquire` performs a `GET` on `/bank-to-wallet/v1/payments/{transactionId}`.
 
 ---
 

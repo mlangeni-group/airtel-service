@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
+use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
 use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
@@ -19,6 +20,10 @@ class IOPDisbursement
     private const CATEGORY_PSB = 'PSB';
 
     private array $identifierTypes = ['BUSINESS', 'MSISDN'];
+
+    private Config $config;
+
+    public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
 
     public static function enquireInstitution(string $category = self::CATEGORY_MNO): array 
     {

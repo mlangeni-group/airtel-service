@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
+use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
@@ -12,6 +13,16 @@ class Remittance
     private const REMITTANCE_TRANSFER = '/openapi/moneytransfer/v2/credit';
     private const REMITTANCE_STATUS = '/openapi/moneytransfer/v2/checkstatus';
     private const REFUND_URL = '/openapi/moneytransfer/v2/refund';
+
+    private Config $config;
+
+    /**
+     * __construct
+     *
+     * @param ?Config $config
+     * @return void
+     */
+    public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
 
     /**
      * checkEligibility
