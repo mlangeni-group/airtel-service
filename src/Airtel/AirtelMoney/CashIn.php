@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
+use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
@@ -33,7 +34,7 @@ class CashIn
             ],
             'additional_info'   =>  $context,
             'reference'     =>  $reference,
-            'pin'           =>  Encryption::encrypt($this->config->getPin())
+            'pin'           =>  Encryption::encrypt((new Config())->getPin())
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
@@ -52,7 +53,7 @@ class CashIn
     public static function status(string $transId): array
     {
         $service    = new static();
-        $response   = Request::make(self::CASHIN_URL . $transId, 'GET', [], [], true);
+        $response   = Request::make(self::ENQUIRY_URL . $transId, 'GET', [], [], true);
 
         if ($response->getStatusCode() == 200) {
             return $response->handleSuccess($service);

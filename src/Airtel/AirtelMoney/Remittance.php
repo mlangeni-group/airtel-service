@@ -97,7 +97,7 @@ class Remittance
             'payerCountry'      => $payerCountry,
             'payerFirstName'    => $payerFirstname,
             'payerLastName'     => $payerLastname,
-            'pin'               => Encryption::encrypt($this->config->getPin()),
+            'pin'               => Encryption::encrypt((new Config())->getPin()),
         ], [], true);
 
         if ($response->getStatusCode() == 200) {
@@ -117,10 +117,10 @@ class Remittance
     public static function refund(string $extTransId, string $country): array 
     {
         $service        =   new static();
-        $response       =   Request::make(self::REMITTANCE_STATUS, 'POST', [
+        $response       =   Request::make(self::REFUND_URL, 'POST', [
             'country'   => $country,
             'txnID'     => $extTransId,
-            'pin'       => Encryption::encrypt($this->config->getPin()),
+            'pin'       => Encryption::encrypt((new Config())->getPin()),
         ], [], true);
 
         if ($response->getStatusCode() == 200) {

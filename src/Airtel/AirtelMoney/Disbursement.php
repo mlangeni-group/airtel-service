@@ -9,7 +9,7 @@ use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Disbursement
 {
-    private const DISBURSEMENTS_URL = ' /standard/v3/disbursements';
+    private const DISBURSEMENTS_URL = '/standard/v3/disbursements';
 
     private Config $config;
 
@@ -32,7 +32,7 @@ class Disbursement
      */
     public static function disburse(string $msisdn, int $amount, string $walletType, string $transactionType): array 
     {
-        return new self($this->config)->initiate($msisdn, $amount, $walletType, $transactionType);
+        return (new self(new Config()))->initiate($msisdn, $amount, $walletType, $transactionType);
     }
 
     /**
@@ -79,7 +79,7 @@ class Disbursement
     public static function enquire(string $transactionId): array 
     {
         $service = new static();
-        $response = Request::make(self::DISBURSEMENTS_URL . DIRECTORY_SEPARATOR . $transactionId, 'GET', [], [], true);
+        $response = Request::make(self::DISBURSEMENTS_URL . '/' . $transactionId, 'GET', [], [], true);
         if ($response->getStatusCode() == 200) {
             return $response->handleSuccess($service);
         }
