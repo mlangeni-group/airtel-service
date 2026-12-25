@@ -18,6 +18,7 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Authentication](#authentication)
 - [Airtel Money Collections](#airtel-money-collections)
 - [Airtel Money Disbursements](#airtel-money-disbursements)
+- [Airtel Money IOP Disbursements](#airtel-money-iop-disbursements)
 - [Cash-In / Cash-Out](#cash-in--cash-out)
 - [Remittance](#remittance)
 - [Transaction Summary](#transaction-summary)
@@ -224,6 +225,34 @@ $response = Disbursement::enquire('TX123456789');
 ```
 
 Performs a `GET` on `/standard/v3/disbursements/{transactionId}`.
+
+---
+
+## Airtel Money IOP Disbursements
+
+The `IOPDisbursement` class handles inter-operator (IOP) payments and institution/user enquiries.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\IOPDisbursement;
+
+// Enquire institutions by category (BANK, MNO, MERCHANT, PSB)
+$institutions = IOPDisbursement::enquireInstitution('MNO');
+
+// Enquire a user
+$user = IOPDisbursement::enquireUser('MSISDN', '991234567', 'INST-CODE', 'MNO', ['note' => 'ctx']);
+
+// Make an IOP payment
+$response = IOPDisbursement::pay(5000, 'MSISDN', '991234567', 'INST-CODE', 'MNO', 'MWK');
+
+// Query a transaction
+$status = IOPDisbursement::getTransaction('TX123456789');
+```
+
+**Behavior:**
+- `enquireInstitution` POSTs to `/interops/v1/institutions/` with a validated category.
+- `enquireUser` POSTs to `/interops/v1/user-info/` with payee details.
+- `pay` POSTs to `/interops/v1/payments/`, encrypting the PIN and signing the payload.
+- `getTransaction` performs a `GET` on `/interops/v1/payments/{transactionId}`.
 
 ---
 
