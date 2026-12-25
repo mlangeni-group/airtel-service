@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
+use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
@@ -10,6 +11,10 @@ class CashOut
 {
     private const CASHOUT_URL = '/standard/v1/cashout/';
     private const ENQUIRY_URL = '/standard/v1/payments/';
+
+    private Config $config;
+
+    public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
 
     /**
      * payment
