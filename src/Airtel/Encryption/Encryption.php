@@ -49,8 +49,9 @@ class Encryption
      * @param array $data
      * @return string
      */
-    public static function encrypt(array $data): string
+    public static function encrypt(mixed $data): string
     {
+        $data = (is_array($data)) ? $data : [$data];
         return base64_encode(hash_hmac(self::ALGORITHM, json_encode($data), self::getKey(), true));
     }
 
