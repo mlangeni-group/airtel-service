@@ -20,6 +20,7 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Airtel Money Disbursements](#airtel-money-disbursements)
 - [Airtel Money IOP Disbursements](#airtel-money-iop-disbursements)
 - [Bank to Wallet](#bank-to-wallet)
+- [Overdraft Loans](#overdraft-loans)
 - [Cash-In / Cash-Out](#cash-in--cash-out)
 - [Remittance](#remittance)
 - [Transaction Summary](#transaction-summary)
@@ -272,6 +273,59 @@ $status = BankToWallet::enquire('TX123456789');
 **Behavior:**
 - `payment` POSTs to `/bank-to-wallet/v1/payments/`.
 - `enquire` performs a `GET` on `/bank-to-wallet/v1/payments/{transactionId}`.
+
+---
+
+## Overdraft Loans
+
+The `OverDraftLoans` class handles Airtel overdraft loan operations.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans\OverDraftLoans;
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans\LoanBuilder;
+
+// Build a loan application payload
+$loan = LoanBuilder::builder()
+    ->status(true)
+    ->statusText('PROCESSED')
+    ->authCode('AUTH-CODE')
+    ->message('Loan applied')
+    ->loanId('PARTNER-LOAN-ID')
+    ->amount(5000)
+    ->fees(100)
+    ->outstandingAmount(5100)
+    ->dueDate('2025-12-31')
+    ->buildForApplication();
+
+// Apply for a loan
+$response = OverDraftLoans::apply($loan);
+
+// Build a repayment payload
+$repayment = LoanBuilder::builder()
+    ->status(true)
+    ->statusText('PROCESSED')
+    ->authCode('AUTH-CODE')
+    ->message('Repayment')
+    ->loanId('PARTNER-LOAN-ID')
+    ->amountPaid(5000)
+    ->principleAmountPaid(4900)
+    ->feesPaid(100)
+    ->totalOutstanding(0)
+    ->isCleared(true)
+    ->buildForRepayment();
+
+// Repayment
+$response = OverDraftLoans::repayment($repayment);
+
+// User KYC
+$response = OverDraftLoans::userKYC('991234567');
+
+// Transaction enquiry
+$response = OverDraftLoans::enquire('TXN-ID', 'LOAN-ID');
+
+// Notify
+$response = OverDraftLoans::notify('991234567', ['message' => '...']);
+```
 
 ---
 
