@@ -71,14 +71,14 @@ return [
 
 | Key | Required | Description |
 |-----|----------|-------------|
-| `client_id` | ✅ | OAuth2 client ID issued by Airtel |
-| `client_secret` | ✅ | OAuth2 client secret |
-| `grant_type` | ❌ | OAuth2 grant type (defaults to `client_credentials`) |
-| `country` | ✅ | Country code (e.g. `MW`) |
-| `currency` | ✅ | Currency code (e.g. `MWK`) |
-| `private_key` | ✅ | Private key used for signing |
-| `pin` | ✅ | Airtel Money PIN |
-| `auto_authorise` | ❌ | Auto-authenticate on `AirtelService` construction (default `false`) |
+| `client_id` | Yes | OAuth2 client ID issued by Airtel |
+| `client_secret` | Yes | OAuth2 client secret |
+| `grant_type` | Minimal | OAuth2 grant type (defaults to `client_credentials`) |
+| `country` | Yes | Country code (e.g. `MW`) |
+| `currency` | Yes | Currency code (e.g. `MWK`) |
+| `private_key` | Yes | Private key used for signing |
+| `pin` | Yes | Airtel Money PIN |
+| `auto_authorise` | Minimal | Auto-authenticate on `AirtelService` construction (default `false`) |
 
 The `Config` class validates the presence of `client_id`, `client_secret`, and `grant_type` on instantiation; missing or empty values throw an `AirtelServiceException`.
 
