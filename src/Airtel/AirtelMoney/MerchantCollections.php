@@ -1,0 +1,98 @@
+<?php
+
+namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
+
+use Mlangeni\Machinjiri\Services\Airtel\Reference;
+use Mlangeni\Machinjiri\Services\Airtel\Request;
+
+class MerchantCollections
+{
+    private const REGISTRATION_ENDPOINT = '/merchant-collection/v1/merchant';
+    private const FETCH_MERCHANT_ENDPOINT = '/merchant-collection/v1/fetch';
+    private const MERCHANT_PAYMENT_ENDPOINT = '/merchant-collection/v1/payments';
+    private const ENQUIRY_ENDPOINT = '/merchant-collection/v1/payments/';
+    private const REFUND_ENDPOINT = '/merchant-collection/v1/payments/refund';
+
+    public static function register (string $relationshipId, string $name, string $msisdn): array
+    {
+        $response = Request::make(self::REGISTRATION_ENDPOINT, 'POST', [
+            'relationship_id'   => $relationshipId,
+            'name'              => $name,
+            'account_details'   => [
+                'msisdn'    => $msisdn
+            ]
+        ], [], true);
+
+        $service = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+
+        $response->handleFailure($service);
+    }
+
+    public static function fetch (): array
+    {
+        $response = Request::make(self::FETCH_MERCHANT_ENDPOINT, 'GET', [], [], true);
+
+        $service = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+
+        $response->handleFailure($service);
+    }
+
+    public static function enquire (string $transactionId): array
+    {
+        $response = Request::make(self::ENQUIRY_ENDPOINT . $transactionId, 'GET', [], [], true);
+
+        $service = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+
+        $response->handleFailure($service);
+    }
+
+    public static function transfer(int $amount, string $relationshipId, string $msisdn, ?string $reference = null, array $context): array
+    {
+        $response = Request::make(self::MERCHANT_PAYMENT_ENDPOINT, 'POST', [
+            'payee'     =>  [
+                'relationship_id'   => $relationshipId
+            ],
+            'payer'     =>  [
+                'msisdn'    =>  $msisdn
+            ],
+            'transaction'   =>  [
+                'id'        =>  Reference::generate(),
+                'amount'    =>  $amount,
+                'reference' =>  $reference ?? Reference::generate()
+            ],
+            'additional_info'   => $context
+        ], [], true);
+
+        $service = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+
+        $response->handleFailure($service);
+    }
+
+    public static function refund(string $transactionId): array
+    {
+        $response = Request::make(self::REFUND_ENDPOINT, 'POST', [
+            'transaction'   => [
+                'id'    =>  $transactionId
+            ]
+        ], [], true);
+
+        $service = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+
+        $response->handleFailure($service);
+    }
+}
