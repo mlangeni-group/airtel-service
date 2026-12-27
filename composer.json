@@ -20,7 +20,9 @@
         "phpseclib/phpseclib": "^3.0"
     },
     "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.60",
         "machinjiri/advocate": "^1.0",
+        "phpstan/phpstan": "^1.11",
         "phpunit/phpunit": "^10.0"
     },
     "autoload": {
@@ -37,4 +39,4 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "keywords": ["mlangeni", "machinjiri", "preciouslyson", "airtel", "php", "service", "api", "development"]
-}   
+}

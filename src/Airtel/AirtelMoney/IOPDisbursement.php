@@ -25,10 +25,6 @@ class IOPDisbursement
 
     public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
 
-    private Config $config;
-
-    public function __construct(?Config $config = null) { $this->config = $config ?? new Config(); }
-
     public static function enquireInstitution(string $category = self::CATEGORY_MNO): array 
     {
         $service    =   new static();
@@ -86,7 +82,7 @@ class IOPDisbursement
             'payee'    =>  [
                 'identifier_type'   => $identifierType,
                 'identifier_value'  => $identifierValue,
-                'institute_category'=> self::validateCategory(instituteCategory),
+                'institute_category'=> self::validateCategory($instituteCategory),
                 'institution_code'  => $institutionCode,
                 'currency'          => $currency
             ],
