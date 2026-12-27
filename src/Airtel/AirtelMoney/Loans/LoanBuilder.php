@@ -14,6 +14,7 @@ class LoanBuilder
 
     private string $partnerMessage = '';
     private string $partnerLoanId = '';
+    private string $partnerCode = '';
 
     private int $amount = 0;
     private int $fees = 0;
@@ -27,6 +28,11 @@ class LoanBuilder
 
     private bool $isCleared = false;
     private string $transactionId = '';
+
+    public static array $loanTypes = ['OVERDRAFT', 'TERM'];
+
+    private string $loanType = '';
+    private string $msisdn;
 
     public static function builder(): self 
     {
@@ -52,6 +58,9 @@ class LoanBuilder
     public function isCleared(bool $isCleared): self { $this->isCleared = $isCleared; return $this; }
     public function feesPaid(int|float $feesPaid): self { $this->feesPaid = $feesPaid; return $this; }
 
+    public function loanType(string $type): self { $this->loanType = $loanType; return $this; }
+    public function partnerCode(string $partnerCode): self { $this->partnerCode = $partnerCode; return $this; }
+    public function msisdn(string $msisdn): self { $this->msisdn = $msisdn; return $this; }
 
     public function buildForApplication(): array 
     {
@@ -205,8 +214,26 @@ class LoanBuilder
         }
     }
 
+    public function getStatus(): bool { return $this->status; }
+    public function getStatusText(): string { return $this->statusText; }
+    public function getId(): string { return $this->id; }
+    public function getAuthCode(): string { return $this->authCode; }
+    public function getMessage(): string { return $this->partnerMessage; }
+    public function getLoanId(): string { return $this->partnerLoanId; }
+    public function getAmount(): int|float { return $this->amount; }
+    public function getFees(): int|float { return $this->fees; }
+    public function getOutstandingAmount(): int|float { return $this->outstanding; }
+    public function getDueDate(): string { return $this->dueDate; }
 
-    
+    public function getAmountPaid(): int|float { return $this->amountPaid; }
+    public function getPrincipleAmountPaid(): int|float { return $this->principleAmountPaid; }
+    public function getTotalOutstanding(): int|float { return $this->totalOutstanding; }
+    public function getTransactionId(): string { return $this->transactionId; }
+    public function getIsCleared(): bool { return $this->isCleared; }
+    public function getFeesPaid(): int|float { return $this->feesPaid; }
 
+    public function getLoanType(): string { return $this->loanType; }
+    public function getPartnerCode(): string { return $this->partnerCode; }
+    public function getMsisdn(): string { return $this->msisdn; }
     
 }
