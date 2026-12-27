@@ -22,6 +22,7 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Airtel Money IOP Disbursements](#airtel-money-iop-disbursements)
 - [Bank to Wallet](#bank-to-wallet)
 - [Overdraft Loans](#overdraft-loans)
+- [Loan Lifecycle Manager](#loan-lifecycle-manager)
 - [Cash-In / Cash-Out](#cash-in--cash-out)
 - [Remittance](#remittance)
 - [Transaction Summary](#transaction-summary)
@@ -370,6 +371,39 @@ $response = OverDraftLoans::enquire('TXN-ID', 'LOAN-ID');
 // Notify
 $response = OverDraftLoans::notify('991234567', ['message' => '...']);
 ```
+
+---
+
+## Loan Lifecycle Manager
+
+The `LifecycleManager` class handles loan lifecycle updates, such as updating loan status, amount, fees, and outstanding balance via the Airtel arch-in callback endpoint.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans\LifecycleManager;
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans\LoanBuilder;
+
+// Build a loan update payload
+$loan = LoanBuilder::builder()
+    ->statusText('PROCESSED')
+    ->amount(5000)
+    ->fees(100)
+    ->outstandingAmount(4900)
+    ->loanId('LOAN-123')
+    ->loanType('OVERDRAFT')
+    ->msisdn('991234567')
+    ->partnerCode('PARTNER-001')
+    ->dueDate('2025-12-31')
+    ->buildForApplication();
+
+// Update loan lifecycle
+$response = LifecycleManager::updateLoan($loan);
+```
+
+**Behavior:**
+- `updateLoan` POSTs to `/arch-in/web/callback/loans/update/{partnerCode}`.
+- Validates that amount, fees, and outstanding amount are all greater than zero.
+- Validates the loan type against the supported loan types (`LoanBuilder::$loanTypes`).
+- Returns the decoded response body on `200 OK`; otherwise throws an `AirtelServiceException`.
 
 ---
 
