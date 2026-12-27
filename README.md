@@ -17,6 +17,7 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Quick Start](#quick-start)
 - [Authentication](#authentication)
 - [Airtel Money Collections](#airtel-money-collections)
+- [Merchant Collections](#merchant-collections)
 - [Airtel Money Disbursements](#airtel-money-disbursements)
 - [Airtel Money IOP Disbursements](#airtel-money-iop-disbursements)
 - [Bank to Wallet](#bank-to-wallet)
@@ -196,6 +197,49 @@ $response = Collections::enquire('TX123456789');
 ```
 
 Performs a `GET` on `/standard/v1/payments/{transactionId}`.
+
+---
+
+## Merchant Collections
+
+The `MerchantCollections` class handles merchant registration, fetch, payment transfers, enquiry, and refunds.
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\MerchantCollections;
+
+// Register a merchant
+$response = MerchantCollections::register(
+    relationshipId: 'REL-123',
+    name: 'Merchant Name',
+    msisdn: '991234567',
+);
+
+// Fetch merchant details
+$response = MerchantCollections::fetch();
+
+// Transfer payment from payer to merchant
+$response = MerchantCollections::transfer(
+    amount: 5000,
+    relationshipId: 'REL-123',
+    msisdn: '991234567',
+    reference: 'TXN-REF-001', // optional, auto-generated if omitted
+    context: ['note' => 'payment for goods'],
+);
+
+// Enquire a transaction
+$response = MerchantCollections::enquire('TX123456789');
+
+// Refund a transaction
+$response = MerchantCollections::refund('TX123456789');
+```
+
+**Behavior:**
+- `register` POSTs to `/merchant-collection/v1/merchant` with relationship ID, name, and account MSISDN.
+- `fetch` performs a `GET` on `/merchant-collection/v1/fetch`.
+- `transfer` POSTs to `/merchant-collection/v1/payments` with payee relationship ID, payer MSISDN, generated transaction ID, amount, and reference.
+- `enquire` performs a `GET` on `/merchant-collection/v1/payments/{transactionId}`.
+- `refund` POSTs the transaction ID to `/merchant-collection/v1/payments/refund`.
+- Returns the decoded response body on `200 OK`; otherwise throws an `AirtelServiceException`.
 
 ---
 

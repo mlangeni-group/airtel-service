@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans;
 
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 
 class LoanBuilder
@@ -54,11 +55,13 @@ class LoanBuilder
 
     public function buildForApplication(): array 
     {
+        $this->validateForApplication();
+
         return [
-            'st'        => $this->status ?? false,
+            'st'        => $this->status,
             'txn_res'   => [
                 'processing_status'     => $this->statusText,
-                'txn_id'                => $this->id ?? Reference::generate(),
+                'txn_id'                => $this->id,
                 'auth_code'             => $this->authCode,
                 'partner_response'      => [
                     'msg'               => $this->partnerMessage,
@@ -74,8 +77,10 @@ class LoanBuilder
 
     public function buildForRepayment(): array 
     {
+        $this->validateForRepayment();
+
         return [
-            'st'        => $this->status ?? false,
+            'st'        => $this->status,
             'txn_res'   => [
                 'processing_status'     => $this->statusText,
                 'txn_id'                => $this->id,
@@ -96,6 +101,108 @@ class LoanBuilder
                 ],
             ]
         ];
+    }
+
+    private function validateForApplication(): void 
+    {
+        $errors = [];
+
+        if ($this->status === false) {
+            $errors[] = 'status must be true for a loan application';
+        }
+
+        if (empty($this->statusText)) {
+            $errors[] = 'statusText (processing_status) is required for a loan application';
+        }
+
+        if (empty($this->id)) {
+            $errors[] = 'id (txn_id) is required for a loan application';
+        }
+
+        if (empty($this->authCode)) {
+            $errors[] = 'authCode (auth_code) is required for a loan application';
+        }
+
+        if (empty($this->partnerMessage)) {
+            $errors[] = 'partnerMessage is required for a loan application';
+        }
+
+        if (empty($this->partnerLoanId)) {
+            $errors[] = 'loanId (partner loan_id) is required for a loan application';
+        }
+
+        if ($this->amount <= 0) {
+            $errors[] = 'amount (loan_amount) must be greater than zero for a loan application';
+        }
+
+        if ($this->outstanding <= 0) {
+            $errors[] = 'outstandingAmount must be greater than zero for a loan application';
+        }
+
+        if (empty($this->dueDate)) {
+            $errors[] = 'dueDate is required for a loan application';
+        }
+
+        if (!empty($errors)) {
+            throw new AirtelServiceException('Loan application validation failed: ' . implode('; ', $errors));
+        }
+    }
+
+    private function validateForRepayment(): void 
+    {
+        $errors = [];
+
+        if ($this->status === false) {
+            $errors[] = 'status must be true for a loan repayment';
+        }
+
+        if (empty($this->statusText)) {
+            $errors[] = 'statusText (processing_status) is required for a loan repayment';
+        }
+
+        if (empty($this->id)) {
+            $errors[] = 'id (txn_id) is required for a loan repayment';
+        }
+
+        if (empty($this->authCode)) {
+            $errors[] = 'authCode (auth_code) is required for a loan repayment';
+        }
+
+        if (empty($this->partnerMessage)) {
+            $errors[] = 'partnerMessage is required for a loan repayment';
+        }
+
+        if (empty($this->partnerLoanId)) {
+            $errors[] = 'loanId (partner loan_id) is required for a loan repayment';
+        }
+
+        if ($this->amountPaid <= 0) {
+            $errors[] = 'amountPaid (total_amt_paid) must be greater than zero for a loan repayment';
+        }
+
+        if ($this->principleAmountPaid <= 0) {
+            $errors[] = 'principleAmountPaid must be greater than zero for a loan repayment';
+        }
+
+        if ($this->feesPaid <= 0) {
+            $errors[] = 'feesPaid must be greater than zero for a loan repayment';
+        }
+
+        if ($this->totalOutstanding < 0) {
+            $errors[] = 'totalOutstanding must not be negative for a loan repayment';
+        }
+
+        if (empty($this->transactionId)) {
+            $errors[] = 'transactionId is required for a loan repayment';
+        }
+
+        if ($this->isCleared === false) {
+            $errors[] = 'isCleared must be true for a loan repayment';
+        }
+
+        if (!empty($errors)) {
+            throw new AirtelServiceException('Loan repayment validation failed: ' . implode('; ', $errors));
+        }
     }
 
 
