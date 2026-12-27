@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
+use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -13,6 +14,15 @@ class MerchantCollections
     private const ENQUIRY_ENDPOINT = '/merchant-collection/v1/payments/';
     private const REFUND_ENDPOINT = '/merchant-collection/v1/payments/refund';
 
+    /**
+     * register
+     *
+     * @param string $relationshipId
+     * @param string $name
+     * @param string $msisdn
+     * @return array
+     * @throws AirtelServiceException
+     */
     public static function register (string $relationshipId, string $name, string $msisdn): array
     {
         $response = Request::make(self::REGISTRATION_ENDPOINT, 'POST', [
@@ -31,6 +41,12 @@ class MerchantCollections
         $response->handleFailure($service);
     }
 
+    /**
+     * fetch
+     *
+     * @return array
+     * @throws AirtelServiceException
+     */
     public static function fetch (): array
     {
         $response = Request::make(self::FETCH_MERCHANT_ENDPOINT, 'GET', [], [], true);
@@ -43,6 +59,13 @@ class MerchantCollections
         $response->handleFailure($service);
     }
 
+    /**
+     * enquire
+     *
+     * @param string $transactionId
+     * @return array
+     * @throws AirtelServiceException
+     */
     public static function enquire (string $transactionId): array
     {
         $response = Request::make(self::ENQUIRY_ENDPOINT . $transactionId, 'GET', [], [], true);
@@ -55,6 +78,17 @@ class MerchantCollections
         $response->handleFailure($service);
     }
 
+    /**
+     * transfer
+     *
+     * @param int $amount
+     * @param string $relationshipId
+     * @param string $msisdn
+     * @param ?string $reference
+     * @param array $context
+     * @return array
+     * @throws AirtelServiceException
+     */
     public static function transfer(int $amount, string $relationshipId, string $msisdn, ?string $reference = null, array $context): array
     {
         $response = Request::make(self::MERCHANT_PAYMENT_ENDPOINT, 'POST', [
@@ -80,6 +114,13 @@ class MerchantCollections
         $response->handleFailure($service);
     }
 
+    /**
+     * refund
+     *
+     * @param string $transactionId
+     * @return array
+     * @throws AirtelServiceException
+     */
     public static function refund(string $transactionId): array
     {
         $response = Request::make(self::REFUND_ENDPOINT, 'POST', [
