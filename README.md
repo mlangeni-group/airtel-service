@@ -57,6 +57,7 @@ composer require machinjiri/airtel-service
 
 The library reads configuration from the Machinjiri container under the `airtel-service` key.
 
+php
 ```php
 return [
     'client' => [
@@ -70,6 +71,18 @@ return [
         'auto_authorise' => true,
     ],
 ];
+```
+yaml
+```yaml
+client:
+    client_id: YOUR_CLIENT_ID_HERE
+    client_secret: YOUR_CLIENT_SECRET_HERE
+    grant_type: client_credentials
+    country: MW
+    currency: MWK
+    private_key: YOUR_PRIVATE_KEY_HERE
+    pin: YOUR_AIRTEL_MONEY_PIN_HERE
+    auto_authorise: true
 ```
 
 > Register your application at [Airtel Africa](https://developers.airtel.africa/) to get your `client_id` and `client_secret`
