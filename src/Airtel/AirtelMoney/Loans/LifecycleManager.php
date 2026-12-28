@@ -7,8 +7,18 @@ use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class LifecycleManager
 {
-    private const UPDATE_LOAN_ENDPOINT = ' /arch-in/web/callback/loans/update/';
+    private const UPDATE_LOAN_ENDPOINT = '/arch-in/web/callback/loans/update/';
+    private const APPLY_LOAN_ENDPOINT = '/arch-in/web/callback/loans/disbursement/';
+    private const REPAY_LOAN_ENDPOINT = '/arch-in/web/callback/loans/repayment/';
+    private const OPTIN_ENDPOINT = '/arch-in/web/callback/loans/optin/';
 
+    /**
+     * updateLoan
+     *
+     * @param LoanBuilder $loan
+     * @return array
+     * @throws AirtelServiceException
+     */
     public static function updateLoan (LoanBuilder $loan): array 
     {
         $dueDate    = $loan->getDueDate();
@@ -42,11 +52,114 @@ class LifecycleManager
         ], [], true);
 
         $service  = new static();
-        $response = Request::make(self::LOAN_APPLY_ENDPOINT, 'POST', $loan, [], true);
+
         if ($response->getStatusCode() == 200) {
             return $response->handleSuccess($service);
         }
         
         $response->handleFailure($service);
     }
+
+    /**
+     * apply
+     *
+     * @param LoanBuilder $loan
+     * @return array
+     * @throws AirtelServiceException
+     */
+    public static function apply(LoanBuilder $loan): array
+    {
+        $response = Request::make(self::APPLY_LOAN_ENDPOINT . $loan->getPartnerCode(), 'POST', [
+            'txnRes'    => [
+                'processingStatus'  => $loan->getStatusText(),
+                'id'                => $loan->getId(),
+                'authCode'          => $loan->getAuthCode(),
+                'partnerResponse'   => [
+                    'msg'       => $loan->getMessage(),
+                    'loanId'    => $loan->getLoanId(),
+                    'loanAmount'=> $loan->getAmount(),
+                    'loanFees'  => $loan->getFees(),
+                    'outstandingAmount' => $loan->getOutstandingAmount(),
+                    'dueDate'   => $loan->getDueDate()
+                ]
+            ]
+        ], [], true);
+
+        $service  = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+        
+        $response->handleFailure($service);
+
+    }
+
+    /**
+     * apply
+     *
+     * @param LoanBuilder $loan
+     * @return array
+     * @throws AirtelServiceException
+     */
+    public static function repay(LoanBuilder $loan): array
+    {
+        $response = Request::make(self::REPAY_LOAN_ENDPOINT . $loan->getPartnerCode(), 'POST', [
+            'txnRes'    => [
+                'processingStatus'  => $loan->getStatusText(),
+                'id'                => $loan->getId(),
+                'authCode'          => $loan->getAuthCode(),
+                'partnerResponse'   => [
+                    'msg'           => $loan->getMessage(),
+                    'totalAmtPaid'  => $loan->getAmountPaid(),
+                    'principleAmtPaid'  => $loan->getPrincipleAmountPaid(),
+                    'feesAmtPaid'   => $loan->getFeesPaid(),
+                    'userRepayLoanDetails'  => [
+                        'loanId'        => $loan->getLoanId(),
+                        'totalAmtPaid'  => $loan->getAmountPaid(),
+                        'principleAmtPaid'  => $loan->getPrincipleAmountPaid(),
+                        'feesAmtPaid'   => $loan->getFeesPaid(),
+                        'totalOutstandingAmt'   => $loan->getTotalOutstanding(),
+                        'isCleared'     => $loan->getIsCleared()
+                    ]
+                ]
+            ]
+        ], [], true);
+
+        $service  = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+        
+        $response->handleFailure($service);
+
+    }
+
+    /**
+     * optIn
+     *
+     * @param string $msisdn
+     * @param string $partnerCode
+     * @param string $product
+     * @param string $customerType
+     * @return array
+     * @throws AirtelServiceException
+     */
+    public static function optIn(string $msisdn, string $partnerCode, string $product, string $customerType): array
+    {
+        $response = Request::make(self::OPTIN_ENDPOINT . $partnerCode, 'POST', [
+            'msisdn'        =>  $msisdn,
+            'partnerCode'   =>  $partnerCode,
+            'product'       =>  $product,
+            'customerType'  =>  $customerType
+        ], [], true);
+
+        $service  = new static();
+        if ($response->getStatusCode() == 200) {
+            return $response->handleSuccess($service);
+        }
+        
+        $response->handleFailure($service);
+
+    }
+
 }

@@ -376,34 +376,61 @@ $response = OverDraftLoans::notify('991234567', ['message' => '...']);
 
 ## Loan Lifecycle Manager
 
-The `LifecycleManager` class handles loan lifecycle updates, such as updating loan status, amount, fees, and outstanding balance via the Airtel arch-in callback endpoint.
+The `LifecycleManager` class handles the full Airtel loan lifecycle — updates, applications, repayments, and customer opt-ins — via the Airtel arch-in callback endpoints.
 
 ```php
 use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans\LifecycleManager;
 use Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans\LoanBuilder;
 
-// Build a loan update payload
+// Build a loan application payload
 $loan = LoanBuilder::builder()
     ->statusText('PROCESSED')
-    ->amount(5000)
-    ->fees(100)
-    ->outstandingAmount(4900)
+    ->authCode('AUTH-CODE')
+    ->message('Loan applied')
     ->loanId('LOAN-123')
     ->loanType('OVERDRAFT')
     ->msisdn('991234567')
     ->partnerCode('PARTNER-001')
+    ->amount(5000)
+    ->fees(100)
+    ->outstandingAmount(4900)
     ->dueDate('2025-12-31')
-    ->buildForApplication();
+    ->id();
 
-// Update loan lifecycle
+// Update loan lifecycle (status, amount, fees, outstanding)
 $response = LifecycleManager::updateLoan($loan);
+
+// Apply for a new loan
+$response = LifecycleManager::apply($loan);
+
+// Repay a loan
+$repayment = LoanBuilder::builder()
+    ->statusText('PROCESSED')
+    ->authCode('AUTH-CODE')
+    ->message('Repayment received')
+    ->loanId('LOAN-123')
+    ->partnerCode('PARTNER-001')
+    ->amountPaid(5000)
+    ->principleAmountPaid(4900)
+    ->feesPaid(100)
+    ->totalOutstanding(0)
+    ->transactionId('TXN-001')
+    ->isCleared(true);
+
+$response = LifecycleManager::repay($repayment);
+
+// Opt a customer into a loan product
+$response = LifecycleManager::optIn('991234567', 'PARTNER-001', 'OVERDRAFT', 'INDIVIDUAL');
 ```
 
 **Behavior:**
 - `updateLoan` POSTs to `/arch-in/web/callback/loans/update/{partnerCode}`.
-- Validates that amount, fees, and outstanding amount are all greater than zero.
-- Validates the loan type against the supported loan types (`LoanBuilder::$loanTypes`).
-- Returns the decoded response body on `200 OK`; otherwise throws an `AirtelServiceException`.
+  - Validates that amount, fees, and outstanding amount are all greater than zero.
+  - Validates the loan type against supported loan types (`LoanBuilder::$loanTypes`).
+- `apply` POSTs to `/arch-in/web/callback/loans/disbursement/{partnerCode}` with the loan application details.
+- `repay` POSTs to `/arch-in/web/callback/loans/repayment/{partnerCode}` with repayment details including cleared status.
+- `optIn` POSTs to `/arch-in/web/callback/loans/optin/{partnerCode}` with customer MSISDN, product, and customer type.
+- All methods return the decoded response body on `200 OK`; otherwise throw an `AirtelServiceException`.
 
 ---
 
