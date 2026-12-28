@@ -41,7 +41,7 @@ class LoanBuilder
 
     public function status(bool $status): self { $this->status = $status; return $this; }
     public function statusText(string $status): self { $this->statusText = $status; return $this; }
-    public function id(): self { $this->id = Reference::generate(); return $this; }
+    public function id(?string $id = null): self { $this->id = $id ?? Reference::generate(); return $this; }
     public function authCode(string $authCode): self { $this->authCode = $authCode; return $this; }
     public function message(string $message): self { $this->partnerMessage = $message; return $this; }
     public function loanId(string $id): self { $this->partnerLoanId = $id; return $this; }
