@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -29,7 +30,7 @@ class Collections
             'subscriber'    => [
                 'country'   => $country ?? 'MW',
                 'currency'  => $currency ?? 'MWK',
-                'msisdn'    => $msisdn
+                'msisdn'    => Msisdn::toLocal($msisdn)
             ],
             'transaction'   => [
                 'amount'    => $amount,

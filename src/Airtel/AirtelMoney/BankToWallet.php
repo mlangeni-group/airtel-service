@@ -3,6 +3,7 @@
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -32,7 +33,7 @@ class BankToWallet
                 'amount'=>  $amount,
                 'payee' => [
                     'address_type'  => self::validateAddressType($addressType),
-                    'msisdn'        => $msisdn
+                    'msisdn'        => Msisdn::toLocal($msisdn)
                 ]
             ],
             'note'              =>   $note,

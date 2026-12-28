@@ -4,6 +4,7 @@ namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -30,7 +31,7 @@ class CashOut
         $reference  = Reference::generate();
         $response   = Request::make(self::CASHOUT_URL, 'POST', [
             'subscriber'    =>  [
-                'msisdn'    =>  $msisdn,
+                'msisdn'    =>  Msisdn::toLocal($msisdn),
             ],
             'transaction'   => [
                 'amount'    => $amount,

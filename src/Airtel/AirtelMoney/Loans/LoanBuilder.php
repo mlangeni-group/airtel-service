@@ -3,6 +3,7 @@
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans;
 
 use Mlangeni\Machinjiri\Services\Airtel\Exceptions\AirtelServiceException;
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 
 class LoanBuilder
@@ -60,7 +61,7 @@ class LoanBuilder
 
     public function loanType(string $type): self { $this->loanType = $type; return $this; }
     public function partnerCode(string $partnerCode): self { $this->partnerCode = $partnerCode; return $this; }
-    public function msisdn(string $msisdn): self { $this->msisdn = $msisdn; return $this; }
+    public function msisdn(string $msisdn): self { $this->msisdn = Msisdn::toLocal($msisdn); return $this; }
 
     public function buildForApplication(): array 
     {

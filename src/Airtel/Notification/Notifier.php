@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\Notification;
 
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class Notifier
@@ -29,7 +30,7 @@ class Notifier
         $service = new static();
         $response = Request::make(self::NOTIFICATION_URL . $partnerCode, 'POST', [
             'partnerCode'       => $partnerCode,
-            'customerMsisdn'    => $customerMsisdn,
+            'customerMsisdn'    => Msisdn::toLocal($customerMsisdn),
             'message'           => $message
         ], [], true);
 

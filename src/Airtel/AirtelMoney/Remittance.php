@@ -4,6 +4,7 @@ namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -38,7 +39,7 @@ class Remittance
         $service = new static();
         $response       =   Request::make(self::REMITTANCE_URL, 'POST', [
             'amount'    => $amount,
-            'msisdn'    => $msisdn,
+            'msisdn'    => Msisdn::toLocal($msisdn),
             'country'   => $country ?? 'MW',
             'currency'  => $currency ?? 'MWK'
         ], []);
@@ -93,7 +94,7 @@ class Remittance
             'country'           => $country,
             'currency'          => $currency,
             'extTRID'           => $reference,
-            'msisdn'            => $msisdn,
+            'msisdn'            => Msisdn::toLocal($msisdn),
             'payerCountry'      => $payerCountry,
             'payerFirstName'    => $payerFirstname,
             'payerLastName'     => $payerLastname,

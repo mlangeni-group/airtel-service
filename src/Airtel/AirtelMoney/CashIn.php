@@ -4,6 +4,7 @@ namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney;
 
 use Mlangeni\Machinjiri\Services\Airtel\Config;
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Reference;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
@@ -26,7 +27,7 @@ class CashIn
         $reference  = Reference::generate();
         $response   = Request::make(self::CASHIN_URL, 'POST', [
             'subscriber'    =>  [
-                'msisdn'    =>  $msisdn,
+                'msisdn'    =>  Msisdn::toLocal($msisdn),
             ],
             'transaction'   => [
                 'amount'    => $amount,
