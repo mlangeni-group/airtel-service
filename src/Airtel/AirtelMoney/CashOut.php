@@ -31,7 +31,7 @@ class CashOut
         $reference  = Reference::generate();
         $response   = Request::make(self::CASHOUT_URL, 'POST', [
             'subscriber'    =>  [
-                'msisdn'    =>  Msisdn::toLocal($msisdn),
+                'msisdn'    =>  Msisdn::fromConfig()->number($msisdn)->toLocal(),
             ],
             'transaction'   => [
                 'amount'    => $amount,

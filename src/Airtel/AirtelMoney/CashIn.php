@@ -27,7 +27,7 @@ class CashIn
         $reference  = Reference::generate();
         $response   = Request::make(self::CASHIN_URL, 'POST', [
             'subscriber'    =>  [
-                'msisdn'    =>  Msisdn::toLocal($msisdn),
+                'msisdn'    =>  Msisdn::fromConfig()->number($msisdn)->toLocal(),
             ],
             'transaction'   => [
                 'amount'    => $amount,

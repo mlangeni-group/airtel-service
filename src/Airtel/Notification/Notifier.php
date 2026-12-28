@@ -30,7 +30,7 @@ class Notifier
         $service = new static();
         $response = Request::make(self::NOTIFICATION_URL . $partnerCode, 'POST', [
             'partnerCode'       => $partnerCode,
-            'customerMsisdn'    => Msisdn::toLocal($customerMsisdn),
+            'customerMsisdn'    => Msisdn::fromConfig()->number($customerMsisdn)->toLocal(),
             'message'           => $message
         ], [], true);
 

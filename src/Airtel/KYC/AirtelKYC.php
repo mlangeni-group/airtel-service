@@ -25,7 +25,7 @@ class AirtelKYC
     {
         $service = new static();
         
-        $response = Request::make(self::KYC_URL . Msisdn::toLocal($msisdn), 'POST', [], []);
+        $response = Request::make(self::KYC_URL . Msisdn::fromConfig()->number($msisdn)->toLocal(), 'POST', [], []);
         if ($response->getStatusCode() == 200) {
             return $response->handleSuccess($service);
         }

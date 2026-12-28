@@ -47,7 +47,7 @@ class OverDraftLoans
     public static function userKYC(string $msisdn): array 
     {
         $service  = new static();
-        $msisdn   = Msisdn::toLocal($msisdn);
+        $msisdn   = Msisdn::fromConfig()->number($msisdn)->toLocal();
         $response = Request::make(self::KYC_ENDPOINT, 'POST', [
             'customer_msisdn'   => $msisdn,
             'customer_alias'    => Encryption::encrypt($msisdn),
@@ -75,7 +75,7 @@ class OverDraftLoans
     {
         $service  = new static();
         $response = Request::make(self::NOTIFICATION_ENDPOINT, 'POST', [
-            'customer_msisdn'   => Encryption::encrypt(Msisdn::toLocal($msisdn)),
+            'customer_msisdn'   => Encryption::encrypt(Msisdn::fromConfig()->number($msisdn)->toLocal()),
             'message'           => $message
         ], [], true);
         if ($response->getStatusCode() == 200) {

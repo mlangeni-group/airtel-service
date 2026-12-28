@@ -50,7 +50,7 @@ class Disbursement
         $reference  = Reference::generate();
         $payload    = [
             'payee'         => [
-                'msisdn' => Msisdn::toLocal($msisdn),
+                'msisdn' => Msisdn::fromConfig()->number($msisdn)->toLocal(),
                 'wallet_type' => $walletType
             ],
             'reference'     => $reference,

@@ -30,7 +30,7 @@ class Collections
             'subscriber'    => [
                 'country'   => $country ?? 'MW',
                 'currency'  => $currency ?? 'MWK',
-                'msisdn'    => Msisdn::toLocal($msisdn)
+                'msisdn'    => Msisdn::fromConfig()->number($msisdn)->toLocal()
             ],
             'transaction'   => [
                 'amount'    => $amount,

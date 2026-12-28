@@ -39,7 +39,7 @@ class Remittance
         $service = new static();
         $response       =   Request::make(self::REMITTANCE_URL, 'POST', [
             'amount'    => $amount,
-            'msisdn'    => Msisdn::toLocal($msisdn),
+            'msisdn'    => Msisdn::fromConfig()->number($msisdn)->toLocal(),
             'country'   => $country ?? 'MW',
             'currency'  => $currency ?? 'MWK'
         ], []);
@@ -94,7 +94,7 @@ class Remittance
             'country'           => $country,
             'currency'          => $currency,
             'extTRID'           => $reference,
-            'msisdn'            => Msisdn::toLocal($msisdn),
+            'msisdn'            => Msisdn::fromConfig()->number($msisdn)->toLocal(),
             'payerCountry'      => $payerCountry,
             'payerFirstName'    => $payerFirstname,
             'payerLastName'     => $payerLastname,

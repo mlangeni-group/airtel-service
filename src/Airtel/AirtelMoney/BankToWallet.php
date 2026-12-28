@@ -33,7 +33,7 @@ class BankToWallet
                 'amount'=>  $amount,
                 'payee' => [
                     'address_type'  => self::validateAddressType($addressType),
-                    'msisdn'        => Msisdn::toLocal($msisdn)
+                    'msisdn'        => Msisdn::fromConfig()->number($msisdn)->toLocal()
                 ]
             ],
             'note'              =>   $note,

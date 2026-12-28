@@ -30,7 +30,7 @@ class MerchantCollections
             'relationship_id'   => $relationshipId,
             'name'              => $name,
             'account_details'   => [
-                'msisdn'    => Msisdn::toLocal($msisdn)
+                'msisdn'    => Msisdn::fromConfig()->number($msisdn)->toLocal()
             ]
         ], [], true);
 
@@ -97,7 +97,7 @@ class MerchantCollections
                 'relationship_id'   => $relationshipId
             ],
             'payer'     =>  [
-                'msisdn'    =>  Msisdn::toLocal($msisdn)
+                'msisdn'    =>  Msisdn::fromConfig()->number($msisdn)->toLocal()
             ],
             'transaction'   =>  [
                 'id'        =>  Reference::generate(),
