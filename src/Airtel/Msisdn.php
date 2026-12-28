@@ -19,7 +19,7 @@ final class Msisdn
     private const LOCAL_PREFIX = '0';
 
     /** @var array<string> Valid Airtel Malawi network prefixes (without leading 0 or +265) */
-    private static array $airtelPrefixes = ['77', '99'];
+    private static array $airtelPrefixes = ['98', '99'];
 
     /**
      * normalize
