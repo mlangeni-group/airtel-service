@@ -32,7 +32,7 @@ class LoanBuilder
     public static array $loanTypes = ['OVERDRAFT', 'TERM'];
 
     private string $loanType = '';
-    private string $msisdn;
+    private string $msisdn = '';
 
     public static function builder(): self 
     {
@@ -58,7 +58,7 @@ class LoanBuilder
     public function isCleared(bool $isCleared): self { $this->isCleared = $isCleared; return $this; }
     public function feesPaid(int|float $feesPaid): self { $this->feesPaid = $feesPaid; return $this; }
 
-    public function loanType(string $type): self { $this->loanType = $loanType; return $this; }
+    public function loanType(string $type): self { $this->loanType = $type; return $this; }
     public function partnerCode(string $partnerCode): self { $this->partnerCode = $partnerCode; return $this; }
     public function msisdn(string $msisdn): self { $this->msisdn = $msisdn; return $this; }
 
