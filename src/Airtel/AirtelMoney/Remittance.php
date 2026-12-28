@@ -94,7 +94,7 @@ class Remittance
             'country'           => $country,
             'currency'          => $currency,
             'extTRID'           => $reference,
-            'msisdn'            => Msisdn::fromConfig()->number($msisdn)->toLocal(),
+            'msisdn'            => Msisdn::fromConfig()->country($country)->number($msisdn)->toLocal(),
             'payerCountry'      => $payerCountry,
             'payerFirstName'    => $payerFirstname,
             'payerLastName'     => $payerLastname,
