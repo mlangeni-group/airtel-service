@@ -2,6 +2,7 @@
 
 namespace Mlangeni\Machinjiri\Services\Airtel\KYC;
 
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class AirtelKYC
@@ -24,7 +25,7 @@ class AirtelKYC
     {
         $service = new static();
         
-        $response = Request::make(self::KYC_URL . $msisdn, 'POST', [], []);
+        $response = Request::make(self::KYC_URL . Msisdn::fromConfig()->number($msisdn)->toLocal(), 'POST', [], []);
         if ($response->getStatusCode() == 200) {
             return $response->handleSuccess($service);
         }

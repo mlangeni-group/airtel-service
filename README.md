@@ -16,6 +16,7 @@ A proprietary PHP library for integrating Airtel Money and related Airtel servic
 - [Configuration](#configuration)
 - [Quick Start](#quick-start)
 - [Authentication](#authentication)
+- [MSISDN Normalization & Validation](#msisdn-normalization--validation)
 - [Airtel Money Collections](#airtel-money-collections)
 - [Merchant Collections](#merchant-collections)
 - [Airtel Money Disbursements](#airtel-money-disbursements)
@@ -159,7 +160,72 @@ $auth = new Authorize($config, $cacheManager, toSession: true);
 
 ---
 
-## Airtel Money Collections
+## MSISDN Normalization & Validation
+
+The `Msisdn` class normalizes and validates Airtel MSISDNs across all 15 Airtel operating countries. It uses a fluent interface and respects the default country set in `Config.php` (`client.country`).
+
+```php
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
+
+// Fluent usage — specify country per call
+$normalized = Msisdn::make('KE')->number('0712345678')->normalize(); // +254712345678
+$isValid    = Msisdn::make('MW')->number('0991234567')->validate();   // true
+$isAirtel   = Msisdn::make('NG')->number('08021234567')->isAirtel();  // true
+
+// Chain country changes on the same instance
+$msisdn = Msisdn::make('MW');
+$malawi  = $msisdn->number('0991234567')->normalize(); // +265991234567
+$kenya   = $msisdn->country('KE')->number('0712345678')->normalize(); // +254712345678
+
+// Use default country from Config (client.country)
+$normalized = Msisdn::fromConfig()->number('0991234567')->normalize();
+$normalized = Msisdn::normalizeWithDefault('0991234567'); // static shortcut
+
+// Validate for a specific country statically
+$isAirtel = Msisdn::validateFor('IN', '9876543210'); // true
+
+// Convert formats
+$local    = Msisdn::make('MW')->number('+265991234567')->toLocal();  // 0991234567
+$national = Msisdn::make('MW')->number('0991234567')->toNational();   // 991234567
+
+// Inspect country metadata
+$country  = Msisdn::make('KE')->getCountry();        // KE
+$name     = Msisdn::make('KE')->getCountryName();    // Kenya
+$code     = Msisdn::make('KE')->getDialingCode();    // +254
+$region   = Msisdn::make('KE')->getRegion();         // East Africa
+$all      = Msisdn::supportedCountries();            // ['MW', 'IN', 'NG', ...]
+```
+
+### Supported Countries
+
+| Code | Country | Dialing Code | Region | Airtel Prefixes |
+|------|---------|-------------|--------|-----------------|
+| MW | Malawi | +265 | East Africa | 77, 99 |
+| IN | India | +91 | South Asia | 70-99 |
+| NG | Nigeria | +234 | West Africa | 701, 703, 705, 706, 708, 802, 808, 901, 902, 907, 908, 909 |
+| KE | Kenya | +254 | East Africa | 70-79 |
+| TZ | Tanzania | +255 | East Africa | 65, 66, 68, 71, 74, 78 |
+| UG | Uganda | +256 | East Africa | 70, 71, 74, 75, 77, 78 |
+| ZM | Zambia | +260 | East/Southern Africa | 94-97 |
+| RW | Rwanda | +250 | East Africa | 72, 73, 78 |
+| CD | DRC | +243 | Francophone Africa | 8, 9 |
+| CG | Congo (Republic) | +242 | Francophone Africa | 0, 9 |
+| GA | Gabon | +241 | Francophone Africa | 0, 6, 7 |
+| TD | Chad | +235 | Francophone Africa | 6, 7, 9 |
+| NE | Niger | +227 | Francophone Africa | 8, 9 |
+| MG | Madagascar | +261 | Indian Ocean | 3 |
+| SC | Seychelles | +248 | Indian Ocean | 2 |
+
+### Behavior
+
+- Accepts local (`0991234567`), national (`265991234567`), and international (`+265991234567`) formats.
+- Strips whitespace and dashes (`+265 99 123 45 67` → `+265991234567`).
+- Validates against the selected country's Airtel prefixes.
+- Returns `+{countryCode}{nationalDigits}` on `normalize()`.
+- Throws `AirtelServiceException` on invalid input or unsupported country.
+- Default country is read from `Config::getCountry()` (set via `client.country` in config). Falls back to `MW` (Malawi) when Config is unavailable.
+
+---
 
 The `Collections` class exposes the merchant collection endpoints.
 

@@ -3,6 +3,7 @@
 namespace Mlangeni\Machinjiri\Services\Airtel\AirtelMoney\Loans;
 
 use Mlangeni\Machinjiri\Services\Airtel\Encryption\Encryption;
+use Mlangeni\Machinjiri\Services\Airtel\Msisdn;
 use Mlangeni\Machinjiri\Services\Airtel\Request;
 
 class OverDraftLoans
@@ -46,6 +47,7 @@ class OverDraftLoans
     public static function userKYC(string $msisdn): array 
     {
         $service  = new static();
+        $msisdn   = Msisdn::fromConfig()->number($msisdn)->toLocal();
         $response = Request::make(self::KYC_ENDPOINT, 'POST', [
             'customer_msisdn'   => $msisdn,
             'customer_alias'    => Encryption::encrypt($msisdn),
@@ -73,7 +75,7 @@ class OverDraftLoans
     {
         $service  = new static();
         $response = Request::make(self::NOTIFICATION_ENDPOINT, 'POST', [
-            'customer_msisdn'   => Encryption::encrypt($msisdn),
+            'customer_msisdn'   => Encryption::encrypt(Msisdn::fromConfig()->number($msisdn)->toLocal()),
             'message'           => $message
         ], [], true);
         if ($response->getStatusCode() == 200) {
