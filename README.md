@@ -72,6 +72,8 @@ return [
 ];
 ```
 
+> Register your application at [Airtel Africa](https://developers.airtel.africa/) to get your `client_id` and `client_secret`
+
 | Key | Required | Description |
 |-----|----------|-------------|
 | `client_id` | Yes | OAuth2 client ID issued by Airtel |
